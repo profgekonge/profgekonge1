@@ -1,365 +1,363 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <base href="." />
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Mofi Tech School (school.profgekonge.com) – Innovative eLearning platform by Prof. Gekonge for modern digital skills and tech education.">
-    <meta name="keywords" content="Mofi Tech School, Mofi School, eLearning, Digital Skills, Online School, Prof Gekonge, Gekonge , Gekonge1, Fidelis, Mochumbe, school.profgekonge.com, Tech Education, Kenya, Modern Education">
-    <meta name="author" content="Prof. Fidelis Gekonge">
-    <meta property="og:title" content="Prof. Gekonge - Full Stack Developer Portfolio">
-    <meta property="og:description" content="Experienced Full Stack Developer specialized in creating innovative digital solutions">
-    <meta property="og:image" content="https://lh3.googleusercontent.com/pw/AP1GczOA1Ey6BgQK8b5OAWqBY1Evosp8xxNSpp8IZWmsxoInMuJ8c1-to2BNeqfZbtJQncgWAxxtswNP8sz7XdgoPWAzmSTfmehghRHQ5zS4cliteBLQFak=w2400">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>Prof. Gekonge – Full Stack Developer | Creative Solutions</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="static/css/effects.css" rel="stylesheet">
-    <link rel="preconnect" href="https://js.paystack.co">
-    <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/static/img/favicon-16x16.png">
-    <link rel="manifest" href="/static/img/site.webmanifest">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fidelis Gekonge (Prof. Gekonge) · Founder &amp; Full-Stack Developer, Kenya</title>
+  <meta name="description" content="Fidelis Gekonge (Prof. Gekonge), founder and CEO of Espenenza and Vumakua. Full-stack developer in Kenya building web platforms, Android and desktop apps.">
+  <meta name="author" content="Fidelis Gekonge">
+  <meta name="theme-color" content="#021568">
+  <link rel="canonical" href="https://profgekonge.github.io/profgekonge1/">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <meta name="theme-color" content="#2196F3">    <style>
-        /* Base styles */
-        body { 
-            overflow-x: hidden;
-        }
-        
-        /* Loader animation */
-        .loader-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #1a1a1a;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.5s ease-out;
-        }
-        
-        .loader {
-            width: 50px;
-            height: 50px;
-            border: 3px solid #3b82f6;
-            border-radius: 50%;
-            border-top-color: transparent;
-            animation: spin 1s linear infinite;
-        }
-        
-        @keyframes spin {
-            100% { transform: rotate(360deg); }
-        }
-        
-        /* Hide loader after page load */
-        .loader-overlay.hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Fidelis Gekonge">
+  <meta property="og:title" content="Fidelis Gekonge: founder and full-stack developer">
+  <meta property="og:description" content="Founder and CEO of Espenenza and Vumakua. I build web platforms, Android and desktop apps that people in Kenya use every day.">
+  <meta property="og:url" content="https://profgekonge.github.io/profgekonge1/">
+  <meta property="og:image" content="https://profgekonge.github.io/profgekonge1/assets/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fidelis Gekonge, founder and CEO, full-stack developer">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@profgekonge1">
+  <meta name="twitter:title" content="Fidelis Gekonge: founder and full-stack developer">
+  <meta name="twitter:description" content="Founder and CEO of Espenenza and Vumakua. Web platforms, Android and desktop apps from Kisii, Kenya.">
+  <meta name="twitter:image" content="https://profgekonge.github.io/profgekonge1/assets/img/og-card.png">
 
-        /* Modal styles */
-        .modal {
-            opacity: 0;
-            visibility: hidden;
-            display: flex !important;
-            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script defer src="assets/js/site.js"></script>
 
-        .modal.show {
-            opacity: 1;
-            visibility: visible;
-        }
-    </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://profgekonge.github.io/profgekonge1/#me",
+        "name": "Fidelis Gekonge",
+        "alternateName": "Prof. Gekonge",
+        "jobTitle": "Founder & CEO, Full-Stack Developer",
+        "url": "https://profgekonge.github.io/profgekonge1/",
+        "image": "https://profgekonge.github.io/profgekonge1/assets/img/og-card.png",
+        "email": "mailto:fidgek2@gmail.com",
+        "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"},
+        "worksFor": [
+          {"@type": "Organization", "name": "Espenenza", "url": "https://espenenza.com"},
+          {"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"},
+          {"@type": "Organization", "name": "mofi-tech"}
+        ],
+        "knowsAbout": ["Django", "Python", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "MikroTik", "M-Pesa", "Paystack", "Self-hosted LLMs"],
+        "sameAs": [
+          "https://github.com/profgekonge",
+          "https://www.linkedin.com/in/fidelis-gekonge-12126b310/",
+          "https://x.com/profgekonge1"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "GekongeBT",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, Android",
+        "description": "Send files, folders and text between phones and computers on the same Wi-Fi. Works with Dukto.",
+        "author": {"@id": "https://profgekonge.github.io/profgekonge1/#me"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"}
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "MyDM",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows",
+        "description": "Download manager with multi-connection downloads, video and playlist downloads, MP3 conversion and magnet links.",
+        "author": {"@id": "https://profgekonge.github.io/profgekonge1/#me"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"}
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Home Gym",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Android",
+        "description": "No-equipment home workouts with beginner to advanced plans and a progress calendar.",
+        "author": {"@id": "https://profgekonge.github.io/profgekonge1/#me"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"}
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-    <!-- Loader -->
-    <div class="loader-overlay" id="loaderOverlay">
-        <div class="loader"></div>
-    </div>    <section class="min-h-screen relative flex items-center justify-center bg-gradient-to-b from-gray-900 to-gray-800 overflow-hidden">        
-        <div id="floatingCode" class="floating-code absolute inset-0 pointer-events-none"></div>
-        <div id="cursor-gradient" class="pointer-events-none fixed w-[600px] h-[600px] rounded-full opacity-0 transition-all duration-150 ease-out bg-[radial-gradient(ellipse_at_center,rgba(29,78,216,0.2)_0%,rgba(20,184,166,0.15)_25%,transparent_80%)] blur-lg transform -translate-x-1/2 -translate-y-1/2 will-change-transform"></div>
-        <div class="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 py-20 text-center">
-            <div class="mb-12">
-            <div class="relative inline-block group">
-                    <img src="https://lh3.googleusercontent.com/pw/AP1GczOA1Ey6BgQK8b5OAWqBY1Evosp8xxNSpp8IZWmsxoInMuJ8c1-to2BNeqfZbtJQncgWAxxtswNP8sz7XdgoPWAzmSTfmehghRHQ5zS4cliteBLQFak=w2400" 
-                         alt="Fidelis Gekonge" 
-                         class="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-blue-500 object-cover transform hover:scale-105 transition-transform duration-300">
-                    <div class="absolute inset-0 rounded-full bg-gradient-to-r from-blue-500 to-teal-400 opacity-0 hover:opacity-20 transition-opacity duration-300"></div>
-                </div>
-            </div>
-            <div class="space-y-6">
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 animate-fade-in">
-                    Hi, I'm 
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-teal-400 animate-gradient animate-pulse">
-                        Fidelis Gekonge</span>
-                        <span class="block text-lg sm:text-xl font-semibold text-blue-300 mt-2 opacity-0 animate-slide-up"></span>
-                        
-                    </span>
-                    <p class="text-gray-400 text-lg italic">(aka Prof. Gekonge)</p>
-                </h1>
+  <a class="skip" href="#main">Skip to content</a>
 
-                <p class="text-gray-300 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed backdrop-blur-sm bg-black/10 p-4 rounded-lg transform hover:scale-105 transition-all duration-300">
-                    A Full Stack Developer crafting innovative digital experiences. 
-                    Specializing in <span class="text-blue-400">web development</span>, 
-                    <span class="text-purple-400">AI</span>, and 
-                    <span class="text-teal-400">creative solutions</span> that empower communities.
-                </p>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="mark" href="#top" aria-label="Fidelis Gekonge, back to top"><span class="mark-tile">FG</span><span class="mark-name">Fidelis Gekonge</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" class="nav" aria-label="Main">
+        <a href="#apps">Apps</a>
+        <a href="#products">Products</a>
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#contact" class="nav-cta">Hire me</a>
+        <button class="theme-btn" type="button" aria-label="Switch colour theme"><span aria-hidden="true">◐</span></button>
+      </nav>
+    </div>
+  </header>
 
-                <!-- Skills Section
-                <div class="mt-12 max-w-3xl mx-auto">
-                    <h2 class="text-2xl font-bold text-white mb-8">Technical Skills</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-4">
-                            <div class="skill-item">
-                                <div class="flex justify-between mb-1">
-                                    <span class="text-white">Frontend Development</span>
-                                    <span class="text-blue-400">70%</span>
-                                </div>
-                                <div class="h-2 bg-gray-700 rounded-full">
-                                    <div class="skill-progress h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 95%"></div>
-                                </div>
-                            </div>
-                            <div class="skill-item">
-                                <div class="flex justify-between mb-1">
-                                    <span class="text-white">Backend Development</span>
-                                    <span class="text-blue-400">50%</span>
-                                </div>
-                                <div class="h-2 bg-gray-700 rounded-full">
-                                    <div class="skill-progress h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 90%"></div>
-                                </div>
-                            </div>
-                            <div class="skill-item">
-                                <div class="flex justify-between mb-1">
-                                    <span class="text-white">AI/Machine Learning</span>
-                                    <span class="text-blue-400">60%</span>
-                                </div>
-                                <div class="h-2 bg-gray-700 rounded-full">
-                                    <div class="skill-progress h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 85%"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="space-y-4">
-                            <div class="skill-item">
-                                <div class="flex justify-between mb-1">
-                                    <span class="text-white">Database Design</span>
-                                    <span class="text-blue-400">50%</span>
-                                </div>
-                                <div class="h-2 bg-gray-700 rounded-full">
-                                    <div class="skill-progress h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 88%"></div>
-                                </div>
-                            </div>
-                            <div class="skill-item">
-                                <div class="flex justify-between mb-1">
-                                    <span class="text-white">DevOps</span>
-                                    <span class="text-blue-400">60%</span>
-                                </div>
-                                <div class="h-2 bg-gray-700 rounded-full">
-                                    <div class="skill-progress h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 82%"></div>
-                                </div>
-                            </div>
-                            <div class="skill-item">
-                                <div class="flex justify-between mb-1">
-                                    <span class="text-white">UI/UX Design</span>
-                                    <span class="text-blue-400">85%</span>
-                                </div>
-                                <div class="h-2 bg-gray-700 rounded-full">
-                                    <div class="skill-progress h-full bg-gradient-to-r from-blue-500 to-teal-400 rounded-full" style="width: 85%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> -->
-                <div class="social-links">
-                    <!-- GitHub Icon -->
-                    <a href="https://github.com/profgekonge" target="_blank" rel="noopener noreferrer">
-                        <svg class="social-icon" viewBox="0 0 24 24">
-                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                        </svg>
-                    </a>
-                    <!-- LinkedIn Icon -->
-                    <a href="https://www.linkedin.com/in/fidelis-gekonge-12126b310/" target="_blank" rel="noopener noreferrer">
-                        <svg class="social-icon" viewBox="0 0 24 24">
-                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-                        </svg>
-                    </a>
-                    <!-- Twitter Icon -->
-                   <!-- Twitter Icon -->
-                    <a href="https://twitter.com/profgekonge" target="_blank" rel="noopener noreferrer">
-                        <svg class="social-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                            <path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/>
-                        </svg>
-                    </a>
-
-
-                </div>
-                <div class="mt-8 relative">
-                    <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-teal-600 rounded-lg blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-tilt"></div>
-                    <div class="relative px-7 py-4 bg-black rounded-lg">
-                        <span class="inline-block bg-gradient-to-r from-blue-600 to-teal-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg hover:shadow-xl transition-all duration-300">
-                            Founder, Vumakua Startup
-                        </span>
-                        <span class="block text-teal-300 mt-2 text-base font-light">
-                            Empowering Unity Through Technology
-                        </span>
-                    </div>
-                </div>
-
-                <div class="mt-8 space-y-2">
-                    <p class="text-gray-400 font-medium">I am a:</p>
-                    <p id="dynamicText" class="text-2xl text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-teal-400 font-bold"></p>
-                </div>
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">                    <button 
-                        onclick="toggleProjectsModal()"
-                        class="group liquid-button px-8 py-3 bg-blue-500 text-white rounded-full
-                               transition-all duration-300 transform hover:scale-105 hover:shadow-lg
-                               flex items-center space-x-2 relative overflow-hidden">
-                        <span class="relative z-10">View Projects</span>
-                        <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform relative z-10" 
-                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                    </button>
-                    <button
-                        onclick="toggleBuyCoffeeModal()"
-                        class="group liquid-button px-8 py-3 bg-gradient-to-r from-teal-400 to-blue-500 text-white rounded-full
-                               transition-all duration-300 transform hover:scale-105 hover:shadow-lg 
-                               flex items-center space-x-2 relative overflow-hidden">
-                        <span>Book An Appointment</span>
-                        <span class="text-xl group-hover:rotate-12 transition-transform inline-block">☕</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>    <!-- Modal for Projects -->
-    <div class="fixed inset-0 z-50 modal bg-black bg-opacity-50 items-center justify-center" id="projectsModal">
-      <div class="bg-white rounded-lg shadow-xl w-11/12 max-w-4xl max-h-[90vh] overflow-y-auto relative transform transition-all duration-300 ease-in-out">
-        <div class="p-6">
-          <span class="absolute top-4 right-4 text-2xl cursor-pointer hover:text-gray-700" onclick="closeProjectsModal()">&times;</span>          <div class="flex flex-wrap gap-4 justify-center mb-6">
-            <button class="liquid-button px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200 table-control relative overflow-hidden" onclick="switchView('current')">
-              <span class="relative z-10">Current Projects</span>
-            </button>
-            <button class="liquid-button px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200 table-control relative overflow-hidden" onclick="switchView('deployed')">
-              <span class="relative z-10">Deployed Projects</span>
-            </button>
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="hello">Fidelis Gekonge, also known as Prof. Gekonge</p>
+          <h1>I build software that people in Kenya pay for and use every day.</h1>
+          <p class="lede">Founder and CEO of <strong>Espenenza</strong> and <strong>Vumakua</strong>. I design, code and run web platforms, Android apps and Windows desktop apps from Kisii. Available for freelance projects, contracts and full-time roles.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#contact">Work with me</a>
+            <a class="btn btn-ghost" href="#apps">Download my apps</a>
           </div>
-          <div class="projects-grid">            <!-- Current Projects Section -->
-            <div class="project-table">
-              <h2 class="text-2xl font-bold text-gray-800 mb-6">Current Projects</h2>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="currentProjectsBody">
-                <!-- Projects will be loaded dynamically -->
-              </div>
-            </div>
+        </div>
 
-            <!-- Deployed Projects Section -->
-            <div class="project-table">
-              <h2 class="text-2xl font-bold text-gray-800 mb-6">Deployed Projects</h2>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="deployedProjectsBody">
-                                <!-- Add this inside the deployedProjectsBody grid in your index.html -->
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-800">Mofi School</h3>
-                        <p class="text-gray-600 mt-2">Mofi Tech School – Innovative eLearning platform for modern education and digital skills.</p>
-                        <a href="https://school.profgekonge.com" target="_blank" rel="noopener" class="mt-4 inline-block px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200">Visit Mofi School</a>
-                    </div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-800">PHE AI</h3>
-                        <p class="text-gray-600 mt-2">Physical Health Education AI</p>
-                        <a href="new.html" target="_blank" rel="noopener" class="mt-4 inline-block px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200">View Project</a>
-                    </div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-800">Soccer Team Analysis</h3>
-                        <p class="text-gray-600 mt-2">Do Comparison of two teams</p>
-                        <a href="soccer.html" target="_blank" rel="noopener" class="mt-4 inline-block px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200">View Project</a>
-                    </div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-800">ECEN</h3>
-                        <p class="text-gray-600 mt-2">Design Template</p>
-                        <a href="me_p_ecen.html" target="_blank" rel="noopener" class="mt-4 inline-block px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200">View Project</a>
-                    </div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-800">Skynas-m-beats</h3>
-                        <p class="text-gray-600 mt-2">Media Group</p>
-                        <a href="skynet.html" target="_blank" rel="noopener" class="mt-4 inline-block px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200">View Project</a>
-                    </div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold text-gray-800">Checkers Game</h3>
-                        <p class="text-gray-600 mt-2">Simple Game</p>
-                        <a href="Game%20Template/game_home.html" target="_blank" rel="noopener"  class="mt-4 inline-block px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors duration-200">View Project</a>
-                    </div>
-                </div>              </div>
+        <div class="radar" aria-label="Products I run">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="you"><span>FG</span><small>You are here</small></div>
+          <a class="node n1" href="https://isp.vumakua.com"><b>Vumakua ISP</b><small>Live</small></a>
+          <a class="node n2" href="#app-gekongebt"><b>GekongeBT</b><small>Windows, Android</small></a>
+          <a class="node n3" href="https://labs.vumakua.com"><b>Vumakua Labs</b><small>Live</small></a>
+          <a class="node n4" href="#app-mydm"><b>MyDM</b><small>Windows</small></a>
+          <a class="node n5" href="https://espenenza.com"><b>Espenenza</b><small>Live</small></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apps" aria-labelledby="apps-h">
+      <div class="wrap">
+        <h2 id="apps-h">Apps you can download</h2>
+        <p class="section-lede">Free to install. Windows apps come as an installer; Android apps come as an APK.</p>
+
+        <article class="app" id="app-gekongebt">
+          <figure class="app-shot">
+            <img src="assets/img/gekongebt-1.webp" width="1040" height="680" alt="GekongeBT showing nearby phones and computers on the same Wi-Fi, ready to receive files" loading="lazy">
+          </figure>
+          <div class="app-body">
+            <h3>GekongeBT</h3>
+            <p>Send files, folders and text between phones and computers on the same Wi-Fi, with no cables and no internet needed. It also talks to Dukto, so it works with the devices your friends already have.</p>
+            <ul class="facts">
+              <li>Desktop: C++17 and Qt 6</li>
+              <li>Android: Kotlin and Jetpack Compose</li>
+            </ul>
+            <div class="dl-row">
+              <a class="btn dl" data-dl="gekongebt-windows" data-label="Download for Windows" aria-disabled="true">Coming soon</a>
+              <a class="btn dl" data-dl="gekongebt-android" data-label="Download for Android" aria-disabled="true">Coming soon</a>
             </div>
+            <p class="note">Windows may show "Windows protected your PC". Choose More info, then Run anyway. On Android, allow installs from your browser when asked.</p>
+          </div>
+        </article>
+
+        <article class="app app-flip" id="app-mydm">
+          <figure class="app-shot">
+            <img src="assets/img/mydm-1.webp" width="1040" height="680" alt="MyDM download manager icon" loading="lazy">
+          </figure>
+          <div class="app-body">
+            <h3>MyDM</h3>
+            <p>A download manager for Windows. Splits big downloads over up to 32 connections, resumes after a dropped connection, saves videos and whole playlists in the quality you pick, converts to MP3, and catches magnet links from your browser.</p>
+            <ul class="facts">
+              <li>C++17 and Qt 6</li>
+              <li>Browser extension included</li>
+            </ul>
+            <div class="dl-row">
+              <a class="btn dl" data-dl="mydm-windows" data-label="Download for Windows" aria-disabled="true">Coming soon</a>
+            </div>
+            <p class="note">The installer is about 166 MB, so Google Drive will ask you to confirm the download once.</p>
+          </div>
+        </article>
+
+        <article class="app" id="app-homegym">
+          <figure class="app-shot">
+            <img src="assets/img/homegym-1.webp" width="720" height="481" alt="A man doing a full-body workout at home" loading="lazy">
+          </figure>
+          <div class="app-body">
+            <h3>Home Gym</h3>
+            <p>Workouts you can do at home with no equipment. Plans for abs, arms, chest, legs, shoulders and full body, from beginner to advanced, with a calendar that tracks your progress.</p>
+            <ul class="facts">
+              <li>Kotlin and Jetpack Compose</li>
+              <li><a href="https://github.com/profgekonge/Home-Gym">Source on GitHub</a></li>
+            </ul>
+            <div class="dl-row">
+              <a class="btn dl" data-dl="homegym-android" data-label="Download for Android" href="https://github.com/profgekonge/Home-Gym/raw/main/home-workout-no-equipment.apk">Download for Android</a>
+            </div>
+            <p class="note">On Android, allow installs from your browser when asked.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-ink" id="products" aria-labelledby="products-h">
+      <div class="wrap">
+        <h2 id="products-h">Companies and products I run</h2>
+        <ol class="products">
+          <li class="product product-lead">
+            <div class="product-head">
+              <h3><a href="https://isp.vumakua.com">Vumakua ISP Billing</a></h3>
+              <span class="live">Live</span>
+            </div>
+            <p>Hotspot and PPPoE billing for MikroTik internet providers in Kenya. Customers buy Wi-Fi on the provider's own portal and pay by M-Pesa or Paystack straight into the provider's account. Plans start at KES 500 a month.</p>
+            <p class="url">isp.vumakua.com</p>
+          </li>
+          <li class="product">
+            <div class="product-head">
+              <h3><a href="https://labs.vumakua.com">Vumakua Labs</a></h3>
+              <span class="live">Live</span>
+            </div>
+            <p>Interactive physics labs for students: predict, run the experiment, build the formula, then solve real problems. Works on phone and desktop.</p>
+            <p class="url">labs.vumakua.com</p>
+          </li>
+          <li class="product">
+            <div class="product-head">
+              <h3><a href="https://vumakua.com">Vumakua</a></h3>
+              <span class="live">Live</span>
+            </div>
+            <p>The company behind the ISP billing and Labs. Also building VumakuaAI, a private AI platform that runs on ordinary servers, plus online voting, chama management and an AI coding assistant for VS Code.</p>
+            <p class="url">vumakua.com</p>
+          </li>
+          <li class="product">
+            <div class="product-head">
+              <h3><a href="https://espenenza.com">Espenenza</a></h3>
+              <span class="live">Live</span>
+            </div>
+            <p>My software development company. We build custom websites, business systems and mobile apps for clients.</p>
+            <p class="url">espenenza.com</p>
+          </li>
+          <li class="product">
+            <div class="product-head">
+              <h3>mofi-tech and Mofi Tech School</h3>
+            </div>
+            <p>Online learning and exams for digital skills, with course delivery and timed online exams.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="work" aria-labelledby="work-h">
+      <div class="wrap">
+        <h2 id="work-h">Selected work</h2>
+        <p class="section-lede">Systems I have designed and built for my companies and clients.</p>
+        <div class="work">
+          <article class="work-item work-wide">
+            <h3><a href="https://github.com/profgekonge/Craft-Worship">Craft Worship</a></h3>
+            <p>Free, open-source church presentation and livestreaming for Windows: lyrics, hymns by number, Bible verses, slides, cameras and the stream in one app.</p>
+            <p class="stack">TypeScript, open source</p>
+          </article>
+          <article class="work-item">
+            <h3>Dr Drive</h3>
+            <p>A driving-school simulator of the NTSA Model Town Board, with 15 exam challenges covering roundabouts, lane discipline and parking.</p>
+            <p class="stack">Django, HTML5 Canvas</p>
+          </article>
+          <article class="work-item">
+            <h3>School ERP</h3>
+            <p>Academics, exams, finance, HR, hostels, clearance and a student portal for a training institute.</p>
+            <p class="stack">Django</p>
+          </article>
+          <article class="work-item">
+            <h3>Hostel booking</h3>
+            <p>Off-campus hostel listings and bookings with a landlord dashboard.</p>
+            <p class="stack">Django, Docker, Kubernetes</p>
+          </article>
+          <article class="work-item">
+            <h3>Sports club platform</h3>
+            <p>Players, teams, finance, partners and media for sports organisations.</p>
+            <p class="stack">Django, Docker</p>
+          </article>
+          <article class="work-item">
+            <h3>WebStudy</h3>
+            <p>A Chrome extension that audits any page for SEO, accessibility, heading structure and link safety.</p>
+            <p class="stack">JavaScript, Manifest V3</p>
+          </article>
+          <article class="work-item">
+            <h3>HUD Launcher</h3>
+            <p>An Android home screen styled like the inside of a sci-fi helmet, with a spinning globe app drawer and a command console.</p>
+            <p class="stack">Kotlin</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="services" aria-labelledby="services-h">
+      <div class="wrap">
+        <h2 id="services-h">What I can build for you</h2>
+        <div class="services">
+          <div>
+            <h3>Web platforms</h3>
+            <p>Business systems, portals and SaaS with Django, PostgreSQL, Docker and Nginx, deployed and maintained.</p>
+          </div>
+          <div>
+            <h3>Payments and billing</h3>
+            <p>M-Pesa and Paystack checkouts, subscriptions, and MikroTik hotspot billing for internet providers.</p>
+          </div>
+          <div>
+            <h3>Mobile apps</h3>
+            <p>Native Android apps in Kotlin and Jetpack Compose, ready to share as an APK or publish.</p>
+          </div>
+          <div>
+            <h3>Desktop apps</h3>
+            <p>Fast Windows apps in C++ and Qt or TypeScript, with a proper installer.</p>
+          </div>
+          <div>
+            <h3>AI features</h3>
+            <p>Private, self-hosted AI models and assistants added to your product without sending data to third parties.</p>
           </div>
         </div>
       </div>
-    </div>    <!-- Contact Modal (Buy me a Coffee) -->
-    <div class="fixed inset-0 z-50 modal bg-black bg-opacity-50 items-center justify-center" id="contactModal">
-        <div class="bg-white rounded-lg shadow-xl w-11/12 max-w-md p-6 relative transform transition-all duration-300 ease-in-out">
-            <span class="absolute top-4 right-4 text-2xl cursor-pointer hover:text-gray-700" onclick="closeBuyCoffeeModal()">&times;</span>
-            <div class="text-center mb-6">
-                <h2 class="text-2xl font-bold text-gray-800">Buy me a Coffee ☕</h2>
-                <p class="text-gray-600 mt-2">Support my work and let's connect!</p>
-            </div>
-            <form id="paymentForm" class="space-y-6" onsubmit="event.preventDefault(); payWithPaystack();">
-                <div>
-                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                    <input type="email" id="email" name="email" required class="mt-1 block w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
-                <div>
-                    <label for="amount" class="block text-sm font-medium text-gray-700">Amount</label>
-                    <select id="amount" name="amount" required class="mt-1 block w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <option value="">Select an amount</option>
-                        <option value="500">Regular Coffee ☕ (KSh 500)</option>
-                        <option value="1000">Double Shot ☕☕ (KSh 1000)</option>
-                        <option value="1500">Premium Blend ☕☕☕ (KSh 1500)</option>
-                    </select>
-                </div>
-                <div>
-                    <button type="submit" id="payButton" class="w-full px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-all duration-300 flex items-center justify-center space-x-2">
-                        <span>Proceed to Payment</span>
-                        <svg class="w-5 h-5 hidden" id="paymentSpinner" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                        </svg>
-                    </button>
-                </div>
-            </form>
+    </section>
+
+    <section class="section contact" id="contact" aria-labelledby="contact-h">
+      <div class="wrap contact-grid">
+        <div>
+          <h2 id="contact-h">Let's work together</h2>
+          <p class="section-lede">Hiring, need something built, or want to partner? Email is quickest.</p>
+          <p class="email-line">
+            <a class="email" href="mailto:fidgek2@gmail.com">fidgek2@gmail.com</a>
+            <button class="copy-btn" type="button" data-copy="fidgek2@gmail.com">Copy email</button>
+          </p>
         </div>
+        <ul class="contact-list">
+          <li><span>Phone and WhatsApp</span><a href="https://wa.me/254759878131">+254 759 878 131</a></li>
+          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/fidelis-gekonge-12126b310/">Fidelis Gekonge</a></li>
+          <li><span>X</span><a href="https://x.com/profgekonge1">@profgekonge1</a></li>
+          <li><span>GitHub</span><a href="https://github.com/profgekonge">profgekonge</a></li>
+          <li><span>Based in</span>Kisii, Kenya. Working with clients anywhere.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>© 2026 Fidelis Gekonge</p>
+      <button class="coffee-btn" type="button" data-open="coffee">Buy me a coffee</button>
     </div>
+  </footer>
 
-    <!-- External Dependencies -->
-    <script src="https://js.paystack.co/v2/inline.js"></script>
-    
-    <!-- Application Scripts -->
-    <script src="static/js/app.js"></script>
-    <script src="static/js/modal.js"></script>
-    <script src="static/js/payment.js"></script>    <!-- Initialize the application -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Hide loader after page loads
-            setTimeout(() => {
-                document.getElementById('loaderOverlay').classList.add('hidden');
-            }, 1000);
-
-            // Initialize components
-            initializeCursorEffect();
-            initializeFloatingCode();
-            initializeTypingEffect();
-        });
-    </script>
+  <dialog id="coffee" class="coffee" aria-labelledby="coffee-h">
+    <form class="coffee-form" method="dialog">
+      <h2 id="coffee-h">Buy me a coffee</h2>
+      <p>Paid securely with Paystack in Kenyan shillings.</p>
+      <label for="coffee-email">Your email</label>
+      <input id="coffee-email" type="email" required autocomplete="email">
+      <label for="coffee-amount">Amount</label>
+      <select id="coffee-amount">
+        <option value="500">Regular, KES 500</option>
+        <option value="1000">Double shot, KES 1,000</option>
+        <option value="1500">Premium blend, KES 1,500</option>
+      </select>
+      <p class="coffee-error" role="alert" hidden></p>
+      <div class="coffee-actions">
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" id="coffee-pay" type="submit" value="pay">Pay with Paystack</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

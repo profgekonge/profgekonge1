@@ -30,11 +30,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))d.classList.add("seen");sessionStorage.setItem("seen","1")}catch(e){}})(document.documentElement)</script>
 <script src="assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://profgekonge.github.io/profgekonge1/#me", "name": "Fidelis Gekonge", "alternateName": ["Prof Gekonge1", "Prof. Gekonge", "Prof Gekonge"], "url": "https://profgekonge.github.io/profgekonge1/", "image": "https://profgekonge.github.io/profgekonge1/assets/img/logo.png", "email": "mailto:fidgek2@gmail.com", "jobTitle": "Founder and full-stack developer", "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"}, "sameAs": ["https://github.com/profgekonge", "https://www.linkedin.com/in/fidelis-gekonge-12126b310/", "https://x.com/profgekonge1"], "worksFor": [{"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"}], "knowsAbout": ["Django", "PostgreSQL", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "M-Pesa Daraja", "MikroTik"]}, {"@type": "WebSite", "@id": "https://profgekonge.github.io/profgekonge1/#site", "url": "https://profgekonge.github.io/profgekonge1/", "name": "Fidelis Gekonge", "publisher": {"@id": "https://profgekonge.github.io/profgekonge1/#me"}}]}</script>
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+  <div class="fold loader-mark">
+    <img class="fold-ink" src="assets/img/logo-ink.webp" width="720" height="455" alt="">
+    <img class="fold-green" src="assets/img/logo-green.webp" width="720" height="455" alt="">
+  </div>
+  <span class="loader-bar"></span>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
@@ -44,7 +51,7 @@
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
-      <ul><li><a href="work/">Work</a></li><li><a href="apps/">Apps</a></li><li><a href="about/">About</a></li><li><a href="contact/">Contact</a></li></ul>
+      <ul><li><a href="work/">Work</a></li><li><a href="apps/">Apps</a></li><li><a href="research/">Research</a></li><li><a href="about/">About</a></li><li><a href="contact/">Contact</a></li></ul>
       <button class="theme-btn" type="button" aria-label="Switch between light and dark theme">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
       </button>
@@ -53,14 +60,17 @@
 </header>
 <main id="main">
 <section class="hero" aria-labelledby="hero-h" data-carousel>
-  <div class="hero-stage"><img class="hero-slide is-active" src="assets/img/shot-isp.webp" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" data-name="Vumakua ISP Billing" data-href="work/vumakua-isp/" fetchpriority="high" decoding="async"><img class="hero-slide" src="assets/img/shot-drdrive.webp" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" data-name="Dr Drive" data-href="work/dr-drive/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-shopkit.webp" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" data-name="ShopKit" data-href="work/shopkit/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" data-name="Witness Homes Agencies" data-href="work/witness-homes/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-assessments.webp" width="1200" height="723" alt="The Vumakua quiz and assessment home page for teachers and recruiters" data-name="Vumakua Assessments" data-href="work/vumakua-assessments/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-labs.webp" width="1200" height="750" alt="A Vumakua Labs projectile experiment with angle and speed sliders" data-name="Vumakua Labs" data-href="work/vumakua-labs/" fetchpriority="low" decoding="async"></div>
-  <div class="hero-shade" aria-hidden="true"></div>
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <div class="fold fold-mini" aria-hidden="true">
+  <div class="hero-stage"><img class="hero-slide is-active" src="assets/img/shot-isp.webp" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" data-name="Vumakua ISP Billing" data-href="work/vumakua-isp/" fetchpriority="high" decoding="async"><img class="hero-slide" src="assets/img/shot-drdrive.webp" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" data-name="Dr Drive" data-href="work/dr-drive/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-shopkit.webp" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" data-name="ShopKit" data-href="work/shopkit/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" data-name="Witness Homes Agencies" data-href="work/witness-homes/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-assessments.webp" width="1200" height="723" alt="The Vumakua quiz and assessment home page for teachers and recruiters" data-name="Vumakua Assessments" data-href="work/vumakua-assessments/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-labs.webp" width="1200" height="750" alt="A Vumakua Labs projectile experiment with angle and speed sliders" data-name="Vumakua Labs" data-href="work/vumakua-labs/" fetchpriority="low" decoding="async">
+    <div class="hero-mark" aria-hidden="true">
+      <div class="fold">
         <img class="fold-ink" src="assets/img/logo-ink.webp" width="720" height="455" alt="">
         <img class="fold-green" src="assets/img/logo-green.webp" width="720" height="455" alt="">
       </div>
+    </div>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
       <p class="hello rise" style="--d:1">Fidelis Gekonge, known online as Prof Gekonge1</p>
       <h1 id="hero-h" class="lines"><span><span style="--d:2">I build the software</span></span> <span><span style="--d:3">businesses run on.</span></span></h1>
       <p class="lede rise" style="--d:5">I lead Vumakua. From Kisii, Kenya, I design, build and run web platforms, payment systems, Android apps and Windows apps for clients in any country, from the first sketch to the server they live on.</p>

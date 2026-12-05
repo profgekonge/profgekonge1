@@ -137,7 +137,7 @@ def dl_button(key, platform):
 
 # ---------------------------------------------------------------- page shell
 
-NAV = [("work/", "Work"), ("apps/", "Apps"), ("about/", "About"), ("contact/", "Contact")]
+NAV = [("work/", "Work"), ("apps/", "Apps"), ("research/", "Research"), ("about/", "About"), ("contact/", "Contact")]
 
 
 def head(*, title, desc, path, root, jsonld, noindex=False):
@@ -177,7 +177,7 @@ def head(*, title, desc, path, root, jsonld, noindex=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
 <link rel="stylesheet" href="{root}assets/css/site.css">
-<script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script>(function(d){{d.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))d.classList.add("seen");sessionStorage.setItem("seen","1")}}catch(e){{}}}})(document.documentElement)</script>
 <script src="{root}assets/js/site.js" defer></script>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": jsonld}, ensure_ascii=False)}</script>
 </head>
@@ -191,7 +191,14 @@ def header(root, current=None):
     for href, label in NAV:
         cur = ' aria-current="page"' if label == current else ""
         links.append(f'<li><a href="{root}{href}"{cur}>{label}</a></li>')
-    return f"""<a class="skip" href="#main">Skip to content</a>
+    return f"""<div class="loader" aria-hidden="true">
+  <div class="fold loader-mark">
+    <img class="fold-ink" src="{root}assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+    <img class="fold-green" src="{root}assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+  </div>
+  <span class="loader-bar"></span>
+</div>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="{home}" aria-label="Fidelis Gekonge, home">
@@ -368,14 +375,17 @@ def page_home():
                desc=desc, path="", root=root, jsonld=jsonld)
     out += header(root)
     out += f"""<section class="hero" aria-labelledby="hero-h" data-carousel>
-  <div class="hero-stage">{"".join(slides)}</div>
-  <div class="hero-shade" aria-hidden="true"></div>
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <div class="fold fold-mini" aria-hidden="true">
+  <div class="hero-stage">{"".join(slides)}
+    <div class="hero-mark" aria-hidden="true">
+      <div class="fold">
         <img class="fold-ink" src="assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
         <img class="fold-green" src="assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
       </div>
+    </div>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
       <p class="hello rise" style="--d:1">Fidelis Gekonge, known online as Prof Gekonge1</p>
       <h1 id="hero-h" class="lines"><span><span style="--d:2">I build the software</span></span> <span><span style="--d:3">businesses run on.</span></span></h1>
       <p class="lede rise" style="--d:5">I lead Vumakua. From Kisii, Kenya, I design, build and run web platforms, payment systems, Android apps and Windows apps for clients in any country, from the first sketch to the server they live on.</p>
@@ -710,6 +720,38 @@ def page_contact():
     return "contact/index.html", out
 
 
+def page_research():
+    root = "../"
+    topics = [
+        ("Private AI on ordinary servers", "What it takes to run useful AI models on modest hardware, so an organisation's data never leaves its own building."),
+        ("Learning by simulation", "What Vumakua Labs and Dr Drive teach me about learning physics and driving rules by doing, not memorising."),
+        ("Payments for small businesses", "Lessons from wiring M-Pesa and Paystack into billing for internet providers and shops."),
+    ]
+    items = "".join(f'<li class="reveal" style="--d:{i}"><h2>{e(t)}</h2><p>{e(d)}</p><span class="pill pill-soon">Coming soon</span></li>'
+                    for i, (t, d) in enumerate(topics))
+    desc = ("Research by Fidelis Gekonge is coming soon: write-ups on private AI on ordinary servers, learning by "
+            "simulation, and payments for small businesses.")
+    out = head(title="Research by Fidelis Gekonge: coming soon", desc=desc, path="research/", root=root,
+               jsonld=[webpage("research/", "Research"), crumbs(("Home", ""), ("Research", "research/"))])
+    out += header(root, "Research")
+    out += f"""<section class="page-head">
+  <div class="wrap">
+    <span class="pill pill-soon">Coming soon</span>
+    <h1>Research</h1>
+    <p class="lede">Write-ups of what I learn while building Vumakua's products. The first pieces are being written now.</p>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap">
+    <ul class="topics">{items}</ul>
+    <p class="research-note">Want to read them first? <a href="mailto:{c.EMAIL}?subject=Tell%20me%20when%20the%20research%20is%20out">Email me</a> and I will send you the first one.</p>
+  </div>
+</section>
+"""
+    out += footer(root)
+    return "research/index.html", out
+
+
 def page_404():
     root = BASE
     desc = "This page does not exist on the portfolio of Fidelis Gekonge. Go back to the home page to see his work, apps and how to get in touch."
@@ -737,7 +779,7 @@ def build():
     LOGO, LOGO_SM = size("logo.webp"), size("logo-sm.webp")
     with open(os.path.join(ROOT, "tools", "downloads.json"), encoding="utf-8") as f:
         links = json.load(f)
-    pages = [page_home(), page_work(), page_apps(), page_about(), page_contact(), page_404()]
+    pages = [page_home(), page_work(), page_apps(), page_research(), page_about(), page_contact(), page_404()]
     pages += [page_case(i) for i in range(len(c.CASES))]
     for rel, text in pages:
         path = os.path.join(ROOT, rel)

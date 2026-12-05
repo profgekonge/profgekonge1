@@ -30,11 +30,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
 <link rel="stylesheet" href="../../assets/css/site.css">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))d.classList.add("seen");sessionStorage.setItem("seen","1")}catch(e){}})(document.documentElement)</script>
 <script src="../../assets/js/site.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://profgekonge.github.io/profgekonge1/work/vumakua-assessments/", "url": "https://profgekonge.github.io/profgekonge1/work/vumakua-assessments/", "name": "Vumakua Assessments", "isPartOf": {"@id": "https://profgekonge.github.io/profgekonge1/#site"}, "about": {"@id": "https://profgekonge.github.io/profgekonge1/#me"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://profgekonge.github.io/profgekonge1/"}, {"@type": "ListItem", "position": 2, "name": "Work", "item": "https://profgekonge.github.io/profgekonge1/work/"}, {"@type": "ListItem", "position": 3, "name": "Vumakua Assessments", "item": "https://profgekonge.github.io/profgekonge1/work/vumakua-assessments/"}]}, {"@type": "CreativeWork", "name": "Vumakua Assessments", "description": "Vumakua Assessments: timed online exams and hiring tests with automatic marking, remote proctoring, moderators and organisation accounts.", "dateCreated": "2025", "creator": {"@id": "https://profgekonge.github.io/profgekonge1/#me"}, "url": "https://vumakua.com"}]}</script>
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+  <div class="fold loader-mark">
+    <img class="fold-ink" src="../../assets/img/logo-ink.webp" width="720" height="455" alt="">
+    <img class="fold-green" src="../../assets/img/logo-green.webp" width="720" height="455" alt="">
+  </div>
+  <span class="loader-bar"></span>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
@@ -44,7 +51,7 @@
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
-      <ul><li><a href="../../work/">Work</a></li><li><a href="../../apps/">Apps</a></li><li><a href="../../about/">About</a></li><li><a href="../../contact/">Contact</a></li></ul>
+      <ul><li><a href="../../work/">Work</a></li><li><a href="../../apps/">Apps</a></li><li><a href="../../research/">Research</a></li><li><a href="../../about/">About</a></li><li><a href="../../contact/">Contact</a></li></ul>
       <button class="theme-btn" type="button" aria-label="Switch between light and dark theme">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
       </button>

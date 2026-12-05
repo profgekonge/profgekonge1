@@ -5,6 +5,14 @@
   var ROOT = doc.getAttribute("data-root") || "";
   doc.classList.add("js");
 
+  // Central loader: lift it once the page and its images are in, but keep it up long
+  // enough to read as a moment rather than a flicker. CSS removes it after 3.5s regardless.
+  var started = Date.now();
+  var lift = function () {
+    setTimeout(function () { doc.classList.add("is-loaded"); }, Math.max(0, 700 - (Date.now() - started)));
+  };
+  if (document.readyState === "complete") lift(); else window.addEventListener("load", lift);
+
   // Theme: the <head> applies a saved choice before paint; this handles the toggle.
   function saveTheme(value) {
     try { localStorage.setItem("theme", value); } catch (e) { /* private mode: keep for this visit only */ }
@@ -54,12 +62,18 @@
     var dots = hero.querySelectorAll("[data-slide]");
     var slideLink = hero.querySelector("[data-slide-link]");
     var toggle = hero.querySelector("[data-carousel-toggle]");
+    var mark = reduceMotion ? null : hero.querySelector(".hero-mark");
     var current = 0, timer = null, paused = reduceMotion;
     var show = function (n) {
       slides[current].classList.remove("is-active");
       dots[current].removeAttribute("aria-current");
       current = (n + slides.length) % slides.length;
       slides[current].classList.add("is-active");
+      if (mark) {
+        mark.classList.remove("is-flipping");
+        void mark.offsetWidth; // restart the flip
+        mark.classList.add("is-flipping");
+      }
       dots[current].setAttribute("aria-current", "true");
       slideLink.href = slides[current].getAttribute("data-href");
       slideLink.querySelector("b").textContent = slides[current].getAttribute("data-name");

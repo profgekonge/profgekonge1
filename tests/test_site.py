@@ -29,7 +29,8 @@ LEGACY = ("me_p_ecen.html", "skynet.html", "soccer.html", "success-page.html")
 
 # every generated page -> its canonical URL
 PAGES = {"index.html": SITE, "work/index.html": SITE + "work/", "apps/index.html": SITE + "apps/",
-         "about/index.html": SITE + "about/", "contact/index.html": SITE + "contact/"}
+         "about/index.html": SITE + "about/", "contact/index.html": SITE + "contact/",
+         "research/index.html": SITE + "research/"}
 PAGES.update({f"work/{p['slug']}/index.html": f"{SITE}work/{p['slug']}/" for p in c.CASES})
 
 
@@ -271,7 +272,7 @@ class EveryPageTests(unittest.TestCase):
                 self.assertIn("coffee", p.ids)
 
     def test_nav_marks_current_page(self):
-        for name in ("work/index.html", "apps/index.html", "about/index.html", "contact/index.html"):
+        for name in ("work/index.html", "apps/index.html", "about/index.html", "contact/index.html", "research/index.html"):
             current = [a for a in self.pages[name].attr("a") if a.get("aria-current") == "page"]
             self.assertEqual(len(current), 1, name)
 
@@ -322,10 +323,44 @@ class HomeTests(unittest.TestCase):
         self.assertIn("data-carousel", js)
         self.assertIn("prefers-reduced-motion", js)
 
+    def test_hero_logo_flips_over_slides(self):
+        stage = self.p.text.split('class="hero-stage"')[1].split("</section>")[0]
+        self.assertIn('class="hero-mark', stage)
+        self.assertIn("logo-green.webp", stage.split('class="hero-mark')[1])
+        self.assertIn("is-flipping", read("assets/js/site.js"))
+        self.assertIn("@keyframes logo-flip", read("assets/css/site.css"))
+
     def test_hero_logo_fold(self):
         srcs = [i.get("src") for i in self.p.attr("img")]
         self.assertIn("assets/img/logo-green.webp", srcs)
         self.assertIn("assets/img/logo-ink.webp", srcs)
+
+
+class LoaderTests(unittest.TestCase):
+    def test_every_page_has_central_loader(self):
+        for name in list(PAGES) + ["404.html"]:
+            with self.subTest(page=name):
+                p = load(name)
+                loaders = [a for a in p.attr("div") if "loader" in (a.get("class") or "").split()]
+                self.assertEqual(len(loaders), 1)
+                self.assertEqual(loaders[0].get("aria-hidden"), "true")
+                head = read(name).split("</head>")[0]
+                self.assertIn('classList.add("js")', head)  # loader only exists for JS visitors, set before paint
+
+    def test_loader_cannot_get_stuck(self):
+        css = read("assets/css/site.css")
+        self.assertIn("@keyframes loader-out", css)  # hides itself even if the script never runs
+        self.assertIn(".js .loader", css)
+        self.assertIn("is-loaded", read("assets/js/site.js"))
+
+
+class ResearchTests(unittest.TestCase):
+    def test_research_coming_soon(self):
+        p = load("research/index.html")
+        self.assertIn("Coming soon", p.visible)
+        self.assertTrue([a for a in p.attr("a") if a.get("href", "").startswith("mailto:" + c.EMAIL)])
+        home = load("index.html")
+        self.assertTrue(home.attr("a", href="research/"))
 
 
 class PositioningTests(unittest.TestCase):

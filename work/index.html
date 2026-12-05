@@ -36,17 +36,14 @@
 </head>
 <body>
 <div class="loader" aria-hidden="true">
-  <div class="fold loader-mark">
-    <img class="fold-ink" src="../assets/img/logo-ink.webp" width="720" height="455" alt="">
-    <img class="fold-green" src="../assets/img/logo-green.webp" width="720" height="455" alt="">
-  </div>
+  <div class="fold loader-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
   <span class="loader-bar"></span>
 </div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="../" aria-label="Fidelis Gekonge, home">
-      <img src="../assets/img/logo-sm.webp" width="240" height="152" alt="">
+      <svg class="logo" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg>
       <span>Fidelis Gekonge</span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -168,6 +165,15 @@
 </li></ul>
   </div>
 </section>
+<section class="section" id="appsheet" aria-labelledby="appsheet-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="appsheet-h">Built on AppSheet</h2>
+      <p>Before I wrote my own platforms, I built business apps on Google AppSheet with Google Sheets as the database. They are private to the teams that use them.</p>
+    </div>
+    <ol class="sheet-apps"><li class="reveal" style="--d:0"><time datetime="2023">2023</time><span class="kind">Point of sale</span><h3>MPOS1</h3><p>Records sales, makes a PDF of each sale and puts together a weekly sales report on its own.</p><span class="stack">AppSheet, Google Sheets, automation</span></li><li class="reveal" style="--d:1"><time datetime="2023">2023</time><span class="kind">Product catalogue</span><h3>Urban-Net</h3><p>A catalogue of products, each with its own photo, kept in a Google Sheet anyone on the team can update.</p><span class="stack">AppSheet, Google Sheets</span></li><li class="reveal" style="--d:2"><time datetime="2024">2024</time><span class="kind">Rental management</span><h3>Rental v2</h3><p>The second version of my rental app. It creates invoices and emails them as PDF attachments.</p><span class="stack">AppSheet, Google Sheets, automation</span></li><li class="reveal" style="--d:3"><time datetime="2024">2024</time><span class="kind">Data collection</span><h3>Data Collector</h3><p>Collects records from a phone into a Google Sheet, and keeps them safe when the connection drops.</p><span class="stack">AppSheet, Google Sheets</span></li></ol>
+  </div>
+</section>
 <section class="section section-soft" aria-labelledby="more-h">
   <div class="wrap">
     <div class="section-head reveal">
@@ -188,7 +194,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <img src="../assets/img/logo-sm.webp" width="240" height="152" alt="Fidelis Gekonge's logo" loading="lazy">
+      <svg class="logo" viewBox="0 0 720 455" role="img" aria-label="Fidelis Gekonge&#x27;s logo" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg>
       <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Kisii, Kenya. Working with clients in any country.</p>
     </div>
     <ul class="foot-links" aria-label="Elsewhere">
@@ -199,30 +205,52 @@
       <li><a href="https://github.com/profgekonge">GitHub</a></li>
     </ul>
     <div class="foot-coffee">
-      <p>Like a free app? You can buy me a coffee through Paystack.</p>
+      <p>Like a free app? You can buy me a coffee by M-Pesa or card.</p>
       <button class="btn btn-ghost" type="button" data-open="coffee">Buy me a coffee</button>
     </div>
   </div>
   <p class="wrap foot-copy">© 2026 Fidelis Gekonge</p>
 </footer>
-<dialog id="coffee" aria-labelledby="coffee-h">
-  <form method="dialog">
-    <h2 id="coffee-h">Buy me a coffee</h2>
-    <p>Paid securely through Paystack in Kenyan shillings. Paystack emails you a receipt.</p>
-    <label for="coffee-amount">Amount</label>
-    <select id="coffee-amount">
-      <option value="100">KES 100</option>
-      <option value="250" selected>KES 250</option>
-      <option value="500">KES 500</option>
-      <option value="1000">KES 1,000</option>
-    </select>
-    <label for="coffee-email">Your email, for the receipt</label>
-    <input id="coffee-email" type="email" autocomplete="email" required>
-    <p class="coffee-error" role="alert" hidden></p>
+<dialog id="coffee" class="pay" aria-labelledby="coffee-h">
+  <form method="dialog" novalidate>
+    <div class="pay-head">
+      <div class="fold pay-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
+      <div><h2 id="coffee-h">Buy me a coffee</h2><p>Thank you for keeping the free apps free.</p></div>
+    </div>
+    <div class="pay-body">
+      <fieldset class="pay-amounts">
+        <legend>Amount</legend>
+        <div class="pay-tiles"><label class="pay-tile"><input type="radio" name="pay-amount" value="100"><span>KES 100</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="250" checked><span>KES 250</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="500"><span>KES 500</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="1000"><span>KES 1,000</span></label></div>
+      </fieldset>
+      <fieldset class="pay-methods">
+        <legend>Pay with</legend>
+        <div class="pay-switch">
+          <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
+          <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+        </div>
+      </fieldset>
+      <div class="pay-panel" data-panel="mpesa">
+        <label for="coffee-phone">M-Pesa phone number</label>
+        <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678">
+        <p class="pay-hint">You get a prompt on this phone. Enter your M-Pesa PIN to finish.</p>
+      </div>
+      <div class="pay-panel" data-panel="card" hidden>
+        <p class="pay-hint">You enter your card on Paystack's secure page, then come straight back here.</p>
+      </div>
+      <label for="coffee-email">Email, for your receipt</label>
+      <input id="coffee-email" type="email" autocomplete="email" required>
+      <p class="coffee-error" role="alert" hidden></p>
+    </div>
+    <div class="pay-wait" hidden>
+      <div class="fold loader-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
+      <h3>Check your phone</h3>
+      <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
+    </div>
     <div class="dialog-actions">
       <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
-      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay with Paystack</button>
+      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
     </div>
+    <p class="pay-secure">Payments are processed by Paystack.</p>
   </form>
 </dialog>
 </body>

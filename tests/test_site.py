@@ -255,7 +255,9 @@ class EveryPageTests(unittest.TestCase):
     def test_logo_not_initials(self):
         for name, p in self.pages.items():
             with self.subTest(page=name):
-                self.assertTrue([i for i in p.attr("img") if "logo" in i.get("src", "")])
+                logos = [a for a in p.attr("svg") if "logo" in (a.get("class") or "").split()]
+                self.assertTrue(logos)  # the logo is drawn as SVG, not a picture
+                self.assertFalse([i for i in p.attr("img") if "logo-ink" in i.get("src", "") or "logo-green" in i.get("src", "")])
                 self.assertNotIn(">FG<", p.text)
                 self.assertTrue(p.attr("link", rel="icon"))
 
@@ -323,17 +325,23 @@ class HomeTests(unittest.TestCase):
         self.assertIn("data-carousel", js)
         self.assertIn("prefers-reduced-motion", js)
 
-    def test_hero_logo_flips_over_slides(self):
+    def test_hero_logo_refolds_over_slides(self):
         stage = self.p.text.split('class="hero-stage"')[1].split("</section>")[0]
-        self.assertIn('class="hero-mark', stage)
-        self.assertIn("logo-green.webp", stage.split('class="hero-mark')[1])
-        self.assertIn("is-flipping", read("assets/js/site.js"))
-        self.assertIn("@keyframes logo-flip", read("assets/css/site.css"))
+        mark = stage.split('class="hero-mark')[1]
+        self.assertIn('class="fold', mark)
+        for half in ("fold-green", "fold-ink"):
+            self.assertIn(f'<svg class="logo {half}"', mark)
+        css = read("assets/css/site.css")
+        self.assertIn("is-folding", read("assets/js/site.js"))
+        self.assertIn("@keyframes refold-green", css)  # the halves crisscross back in
+        self.assertIn("@keyframes refold-ink", css)
+        self.assertNotIn("logo-flip", css)  # no whole-logo spin
+        self.assertNotIn("rotateY(360deg)", css)
 
-    def test_hero_logo_fold(self):
-        srcs = [i.get("src") for i in self.p.attr("img")]
-        self.assertIn("assets/img/logo-green.webp", srcs)
-        self.assertIn("assets/img/logo-ink.webp", srcs)
+    def test_logo_ink_follows_theme(self):
+        css = read("assets/css/site.css")
+        self.assertIn("fill: var(--fg)", css)
+        self.assertNotIn("invert(", css)
 
 
 class LoaderTests(unittest.TestCase):
@@ -498,6 +506,61 @@ class ContactTests(unittest.TestCase):
         js = read("assets/js/site.js")
         self.assertIn("encodeURIComponent", js)
         self.assertIn("wa.me", js)
+
+
+class AppSheetTests(unittest.TestCase):
+    def test_appsheet_apps_listed_with_years(self):
+        p = load("work/index.html")
+        self.assertIn("appsheet", p.ids)
+        section = p.text.split('id="appsheet"')[1].split("</section>")[0]
+        for name, year in (("MPOS1", 2023), ("Urban-Net", 2023), ("Rental v2", 2024), ("Data Collector", 2024)):
+            with self.subTest(app=name):
+                self.assertIn(name, section)
+                item = [li for li in section.split("<li") if f"<h3>{name}</h3>" in li]
+                self.assertEqual(len(item), 1)
+                self.assertIn(f'<time datetime="{year}">{year}</time>', item[0])
+        self.assertEqual([a["name"] for a in c.APPSHEET], ["MPOS1", "Urban-Net", "Rental v2", "Data Collector"])
+        for a in c.APPSHEET:
+            self.assertIn(a["year"], (2023, 2024))
+
+
+class ContactDesignTests(unittest.TestCase):
+    def test_direct_contacts_have_icons(self):
+        p = load("contact/index.html")
+        aside = p.text.split('class="direct"')[1].split("</aside>")[0]
+        for kind, href in (("email", "mailto:" + c.EMAIL), ("phone", "tel:+" + c.WHATSAPP), ("linkedin", c.LINKEDIN),
+                           ("x", c.X), ("github", c.GITHUB)):
+            with self.subTest(kind=kind):
+                self.assertIn(f'data-icon="{kind}"', aside)
+                self.assertIn(f'href="{href}"', aside)
+        self.assertGreaterEqual(aside.count("<svg"), 5)
+
+    def test_brief_steps_are_numbered(self):
+        p = load("contact/index.html")
+        steps = [a for a in p.attr("fieldset") if "step" in (a.get("class") or "").split()]
+        self.assertGreaterEqual(len(steps), 3)
+
+
+class PaymentDialogTests(unittest.TestCase):
+    """Our own dialog asks for M-Pesa or card; the secret key only ever lives on a server."""
+
+    def test_dialog_offers_mpesa_and_card(self):
+        p = load("index.html")
+        methods = sorted(a["value"] for a in p.attr("input", name="pay-method"))
+        self.assertEqual(methods, ["card", "mpesa"])
+        self.assertTrue(p.attr("input", id="coffee-phone", type="tel"))
+        self.assertEqual(len(p.attr("input", name="pay-amount")), 4)
+        self.assertIn("coffee-email", p.ids)
+
+    def test_no_secret_key_on_site(self):
+        for name in all_html() + ["assets/js/site.js"]:
+            self.assertNotIn("sk_live", read(name), name)
+            self.assertNotIn("sk_test", read(name), name)
+
+    def test_js_charges_through_server_and_polls(self):
+        js = read("assets/js/site.js")
+        for needle in ("PAY_API", "/mpesa", "/card", "/status", "authorization_url", "2547"):
+            self.assertIn(needle, js)
 
 
 class SiteFileTests(unittest.TestCase):

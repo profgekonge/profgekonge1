@@ -19,8 +19,6 @@ import set_downloads as sd  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = urlparse(c.SITE).path
 YEAR = 2026
-LOGO = None  # set in build()
-LOGO_SM = None
 
 
 def e(text):
@@ -36,6 +34,33 @@ def size(name):
 
 def domain(url):
     return urlparse(url).netloc
+
+
+# ---------------------------------------------------------------- the logo, as SVG
+
+# Traced from the logo artwork (sources/logo-trace.svg): a green ribbon and an ink ribbon
+# crossing into an S. Each half is its own path so CSS can fold them in separately.
+LOGO_BOX = "0 0 720 455"
+LOGO_GREEN = "M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"
+LOGO_INK = "M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"
+
+
+def logo(label=None, cls="logo"):
+    """The whole logo in one SVG. Decorative unless a label is given."""
+    a11y = f'role="img" aria-label="{e(label)}"' if label else 'aria-hidden="true"'
+    return (f'<svg class="{cls}" viewBox="{LOGO_BOX}" {a11y} focusable="false">'
+            f'<path class="logo-green" fill="#0FA34C" d="{LOGO_GREEN}"/>'
+            f'<path class="logo-ink" fill="#231F20" d="{LOGO_INK}"/></svg>')
+
+
+def fold(cls="", label=None):
+    """The logo as two stacked halves, for the crisscross fold animation."""
+    a11y = f' role="img" aria-label="{e(label)}"' if label else ""
+    halves = "".join(
+        f'<svg class="logo fold-{half}" viewBox="{LOGO_BOX}" aria-hidden="true" focusable="false">'
+        f'<path class="logo-{half}" fill="{fill}" d="{d}"/></svg>'
+        for half, fill, d in (("ink", "#231F20", LOGO_INK), ("green", "#0FA34C", LOGO_GREEN)))
+    return f'<div class="fold {cls}"{a11y}>{halves}</div>'
 
 
 # ---------------------------------------------------------------- icons & covers
@@ -192,17 +217,14 @@ def header(root, current=None):
         cur = ' aria-current="page"' if label == current else ""
         links.append(f'<li><a href="{root}{href}"{cur}>{label}</a></li>')
     return f"""<div class="loader" aria-hidden="true">
-  <div class="fold loader-mark">
-    <img class="fold-ink" src="{root}assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-    <img class="fold-green" src="{root}assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-  </div>
+  {fold("loader-mark")}
   <span class="loader-bar"></span>
 </div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="{home}" aria-label="Fidelis Gekonge, home">
-      <img src="{root}assets/img/logo-sm.webp" width="{LOGO_SM[0]}" height="{LOGO_SM[1]}" alt="">
+      {logo()}
       <span>Fidelis Gekonge</span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -233,7 +255,7 @@ def footer(root, cta=True):
 {band}<footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <img src="{root}assets/img/logo-sm.webp" width="{LOGO_SM[0]}" height="{LOGO_SM[1]}" alt="Fidelis Gekonge's logo" loading="lazy">
+      {logo("Fidelis Gekonge's logo")}
       <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Kisii, Kenya. Working with clients in any country.</p>
     </div>
     <ul class="foot-links" aria-label="Elsewhere">
@@ -244,30 +266,52 @@ def footer(root, cta=True):
       <li><a href="{c.GITHUB}">GitHub</a></li>
     </ul>
     <div class="foot-coffee">
-      <p>Like a free app? You can buy me a coffee through Paystack.</p>
+      <p>Like a free app? You can buy me a coffee by M-Pesa or card.</p>
       <button class="btn btn-ghost" type="button" data-open="coffee">Buy me a coffee</button>
     </div>
   </div>
   <p class="wrap foot-copy">© {YEAR} Fidelis Gekonge</p>
 </footer>
-<dialog id="coffee" aria-labelledby="coffee-h">
-  <form method="dialog">
-    <h2 id="coffee-h">Buy me a coffee</h2>
-    <p>Paid securely through Paystack in Kenyan shillings. Paystack emails you a receipt.</p>
-    <label for="coffee-amount">Amount</label>
-    <select id="coffee-amount">
-      <option value="100">KES 100</option>
-      <option value="250" selected>KES 250</option>
-      <option value="500">KES 500</option>
-      <option value="1000">KES 1,000</option>
-    </select>
-    <label for="coffee-email">Your email, for the receipt</label>
-    <input id="coffee-email" type="email" autocomplete="email" required>
-    <p class="coffee-error" role="alert" hidden></p>
+<dialog id="coffee" class="pay" aria-labelledby="coffee-h">
+  <form method="dialog" novalidate>
+    <div class="pay-head">
+      {fold("pay-mark")}
+      <div><h2 id="coffee-h">Buy me a coffee</h2><p>Thank you for keeping the free apps free.</p></div>
+    </div>
+    <div class="pay-body">
+      <fieldset class="pay-amounts">
+        <legend>Amount</legend>
+        <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}"{" checked" if a == 250 else ""}><span>KES {a:,}</span></label>' for a in (100, 250, 500, 1000))}</div>
+      </fieldset>
+      <fieldset class="pay-methods">
+        <legend>Pay with</legend>
+        <div class="pay-switch">
+          <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
+          <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+        </div>
+      </fieldset>
+      <div class="pay-panel" data-panel="mpesa">
+        <label for="coffee-phone">M-Pesa phone number</label>
+        <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678">
+        <p class="pay-hint">You get a prompt on this phone. Enter your M-Pesa PIN to finish.</p>
+      </div>
+      <div class="pay-panel" data-panel="card" hidden>
+        <p class="pay-hint">You enter your card on Paystack's secure page, then come straight back here.</p>
+      </div>
+      <label for="coffee-email">Email, for your receipt</label>
+      <input id="coffee-email" type="email" autocomplete="email" required>
+      <p class="coffee-error" role="alert" hidden></p>
+    </div>
+    <div class="pay-wait" hidden>
+      {fold("loader-mark")}
+      <h3>Check your phone</h3>
+      <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
+    </div>
     <div class="dialog-actions">
       <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
-      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay with Paystack</button>
+      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
     </div>
+    <p class="pay-secure">Payments are processed by Paystack.</p>
   </form>
 </dialog>
 </body>
@@ -376,12 +420,7 @@ def page_home():
     out += header(root)
     out += f"""<section class="hero" aria-labelledby="hero-h" data-carousel>
   <div class="hero-stage">{"".join(slides)}
-    <div class="hero-mark" aria-hidden="true">
-      <div class="fold">
-        <img class="fold-ink" src="assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-        <img class="fold-green" src="assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-      </div>
-    </div>
+    <div class="hero-mark" aria-hidden="true">{fold()}</div>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-grid">
@@ -474,6 +513,11 @@ def page_work():
     chips = '<button type="button" data-filter="all" aria-pressed="true">Everything</button>' + "".join(
         f'<button type="button" data-filter="{g}" aria-pressed="false">{e(label)}</button>' for g, label in c.GROUPS)
     more = "".join(f'<li><b>{e(n)}</b><span>{e(d)}</span><span class="stack">{e(s)}</span></li>' for n, d, s, _y in c.MORE)
+    sheet_apps = "".join(
+        f'<li class="reveal" style="--d:{i}"><time datetime="{a["year"]}">{a["year"]}</time>'
+        f'<span class="kind">{e(a["kind"])}</span><h3>{e(a["name"])}</h3><p>{e(a["line"])}</p>'
+        f'<span class="stack">{e(a["stack"])}</span></li>'
+        for i, a in enumerate(c.APPSHEET))
     desc = ("Projects by Fidelis Gekonge: ISP billing, online exams, point of sale, a school ERP, real-estate and delivery "
             "apps, plus free Windows and Android apps.")
     jsonld = [webpage("work/", "Work"), crumbs(("Home", ""), ("Work", "work/")),
@@ -494,6 +538,15 @@ def page_work():
     <div class="chips" role="group" aria-label="Show">{chips}</div>
     <p class="filter-count" aria-live="polite"></p>
     <ul class="rows">{"".join(rows)}</ul>
+  </div>
+</section>
+<section class="section" id="appsheet" aria-labelledby="appsheet-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="appsheet-h">Built on AppSheet</h2>
+      <p>Before I wrote my own platforms, I built business apps on Google AppSheet with Google Sheets as the database. They are private to the teams that use them.</p>
+    </div>
+    <ol class="sheet-apps">{sheet_apps}</ol>
   </div>
 </section>
 <section class="section section-soft" aria-labelledby="more-h">
@@ -620,7 +673,7 @@ def page_about():
     root = "../"
     steps = "".join(f'<li class="reveal"><span class="when">{e(w)}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in c.TIMELINE)
     desc = ("About Fidelis Gekonge, known online as Prof Gekonge1: founder of Vumakua, based in Kisii, Kenya, and how "
-            "his products and client work grew from 2024.")
+            "his products and client work grew from 2023.")
     out = head(title="About Fidelis Gekonge, founder of Vumakua", desc=desc, path="about/", root=root,
                jsonld=[{"@type": "ProfilePage", "@id": c.SITE + "about/", "url": c.SITE + "about/",
                         "mainEntity": person()}, crumbs(("Home", ""), ("About", "about/"))])
@@ -631,10 +684,7 @@ def page_about():
       <h1>About me</h1>
       <p class="lede">I'm Fidelis Gekonge, known online as Prof Gekonge1. I build software for businesses and organisations, and I am growing Vumakua into a company that does the same at a bigger scale.</p>
     </div>
-    <div class="fold fold-static about-mark" role="img" aria-label="My logo: a green and black ribbon folded into an S">
-      <img class="fold-ink" src="{root}assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-      <img class="fold-green" src="{root}assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-    </div>
+    {fold("about-mark", "My logo: a green ribbon and a black ribbon crossing into an S")}
   </div>
 </section>
 <section class="section section-tight">
@@ -655,6 +705,15 @@ def page_about():
     return "about/index.html", out
 
 
+# Contact icons. Email and phone are drawn with strokes; LinkedIn, X and GitHub are their own marks.
+ICONS = {
+    "email": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+    "phone": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    "linkedin": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
+    "x": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.49h2.04L6.49 3.24H4.3z"/></svg>',
+    "github": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57l-.02-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22l-.01 3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"/></svg>',
+}
+
 NEEDS = ["Website", "Web platform or SaaS", "Android app", "Windows app", "M-Pesa or Paystack payments",
          "ISP hotspot billing", "Something else"]
 WHEN = ["As soon as possible", "Within a month", "In one to three months", "Just exploring"]
@@ -666,6 +725,20 @@ def page_contact():
     needs = "".join(f'<label class="tick"><input type="checkbox" name="need" value="{e(n)}"><span>{e(n)}</span></label>' for n in NEEDS)
     when = "".join(f"<option>{e(w)}</option>" for w in WHEN)
     budget = "".join(f"<option>{e(b)}</option>" for b in BUDGET)
+    direct = [
+        ("email", "Email", c.EMAIL, f"mailto:{c.EMAIL}"),
+        ("phone", "Phone", c.PHONE, f"tel:+{c.WHATSAPP}"),
+        ("linkedin", "LinkedIn", "Fidelis Gekonge", c.LINKEDIN),
+        ("x", "X", "@profgekonge1", c.X),
+        ("github", "GitHub", "profgekonge", c.GITHUB),
+    ]
+    cards = "".join(
+        f'<li class="contact-card" data-icon="{k}"><a href="{href}"><span class="contact-icon">{ICONS[k]}</span>'
+        f'<span class="contact-text"><span class="contact-label">{e(label)}</span><b>{e(handle)}</b></span></a>'
+        + (f'<button class="copy-btn" type="button" data-copy="{c.EMAIL}">Copy email</button>' if k == "email" else "")
+        + (f'<a class="wa-link" href="https://wa.me/{c.WHATSAPP}">WhatsApp</a>' if k == "phone" else "")
+        + "</li>"
+        for k, label, handle, href in direct)
     desc = ("Hire Fidelis Gekonge or start a project: build a short brief and send it by email or WhatsApp. "
             "Websites, web platforms, payments and apps.")
     out = head(title="Hire Fidelis Gekonge or start a project", desc=desc, path="contact/", root=root,
@@ -681,37 +754,44 @@ def page_contact():
 <section class="section section-tight" aria-label="Ways to work with me">
   <div class="wrap">{routes("#brief")}</div>
 </section>
-<section class="section section-tight">
+<section class="section section-tight section-soft contact-band">
   <div class="wrap contact-grid">
-    <form id="brief" class="brief" novalidate>
-      <fieldset>
-        <legend>What do you need?</legend>
+    <form id="brief" class="brief" novalidate aria-labelledby="brief-h">
+      <h2 id="brief-h">Send me a brief</h2>
+      <p class="brief-intro">Four short steps. Your answers turn into a message you can send by email or WhatsApp.</p>
+      <fieldset class="step">
+        <legend><span class="step-n" aria-hidden="true">1</span>What do you need?</legend>
+        <p class="step-hint">Pick as many as apply.</p>
         <div class="ticks">{needs}</div>
       </fieldset>
-      <div class="two">
-        <div><label for="b-when">When do you need it?</label><select id="b-when" name="when">{when}</select></div>
-        <div><label for="b-budget">Budget</label><select id="b-budget" name="budget">{budget}</select></div>
-      </div>
-      <label for="b-about">Tell me about it</label>
-      <textarea id="b-about" name="about" rows="5" placeholder="Who is it for, and what should it let them do?"></textarea>
-      <label for="b-name">Your name</label>
-      <input id="b-name" name="name" autocomplete="name">
-      <div class="brief-preview" aria-live="polite"><h2>Your brief</h2><pre id="brief-text"></pre></div>
-      <div class="brief-send">
-        <a class="btn" data-send="email" href="mailto:{c.EMAIL}">Send by email</a>
-        <a class="btn btn-ghost" data-send="whatsapp" href="https://wa.me/{c.WHATSAPP}">Send on WhatsApp</a>
-      </div>
+      <fieldset class="step">
+        <legend><span class="step-n" aria-hidden="true">2</span>When, and roughly how much?</legend>
+        <div class="two">
+          <div><label for="b-when">When do you need it?</label><select id="b-when" name="when">{when}</select></div>
+          <div><label for="b-budget">Budget</label><select id="b-budget" name="budget">{budget}</select></div>
+        </div>
+      </fieldset>
+      <fieldset class="step">
+        <legend><span class="step-n" aria-hidden="true">3</span>Tell me about it</legend>
+        <label for="b-about">What should it do, and who is it for?</label>
+        <textarea id="b-about" name="about" rows="5" placeholder="For example: a booking site for my salon, with M-Pesa deposits."></textarea>
+        <label for="b-name">Your name</label>
+        <input id="b-name" name="name" autocomplete="name">
+      </fieldset>
+      <fieldset class="step">
+        <legend><span class="step-n" aria-hidden="true">4</span>Check it and send</legend>
+        <div class="brief-preview" aria-live="polite"><pre id="brief-text"></pre></div>
+        <div class="brief-send">
+          <a class="btn" data-send="email" href="mailto:{c.EMAIL}">Send by email</a>
+          <a class="btn btn-ghost" data-send="whatsapp" href="https://wa.me/{c.WHATSAPP}">Send on WhatsApp</a>
+        </div>
+      </fieldset>
     </form>
     <aside class="direct" aria-labelledby="direct-h">
       <h2 id="direct-h">Or reach me directly</h2>
-      <dl>
-        <div><dt>Email</dt><dd><a href="mailto:{c.EMAIL}">{c.EMAIL}</a> <button class="copy-btn" type="button" data-copy="{c.EMAIL}">Copy email</button></dd></div>
-        <div><dt>Phone and WhatsApp</dt><dd><a href="tel:+{c.WHATSAPP}">{c.PHONE}</a></dd></div>
-        <div><dt>LinkedIn</dt><dd><a href="{c.LINKEDIN}">Fidelis Gekonge</a></dd></div>
-        <div><dt>X</dt><dd><a href="{c.X}">@profgekonge1</a></dd></div>
-        <div><dt>GitHub</dt><dd><a href="{c.GITHUB}">profgekonge</a></dd></div>
-        <div><dt>Based in</dt><dd>Kisii, Kenya. Working with clients anywhere.</dd></div>
-      </dl>
+      <p>I usually reply within a day.</p>
+      <ul class="contact-cards">{cards}</ul>
+      <p class="based">Based in Kisii, Kenya. Working with clients in any country.</p>
     </aside>
   </div>
 </section>
@@ -775,8 +855,6 @@ def sitemap(paths):
 
 
 def build():
-    global LOGO, LOGO_SM
-    LOGO, LOGO_SM = size("logo.webp"), size("logo-sm.webp")
     with open(os.path.join(ROOT, "tools", "downloads.json"), encoding="utf-8") as f:
         links = json.load(f)
     pages = [page_home(), page_work(), page_apps(), page_research(), page_about(), page_contact(), page_404()]

@@ -70,9 +70,9 @@
       current = (n + slides.length) % slides.length;
       slides[current].classList.add("is-active");
       if (mark) {
-        mark.classList.remove("is-flipping");
-        void mark.offsetWidth; // restart the flip
-        mark.classList.add("is-flipping");
+        mark.classList.remove("is-folding");
+        void mark.offsetWidth; // restart, so the halves crisscross back in with each new slide
+        mark.classList.add("is-folding");
       }
       dots[current].setAttribute("aria-current", "true");
       slideLink.href = slides[current].getAttribute("data-href");
@@ -175,18 +175,96 @@
     });
   }
 
-  // Buy me a coffee (Paystack, KES). A pk_ key is public by design.
-  var PAYSTACK_KEY = "pk_live_8a364e85699350340d7651891a6d8afe5f922957";
+  // Buy me a coffee, in our own dialog: M-Pesa sends a PIN prompt to the phone, card goes to
+  // Paystack's hosted page. Both need a small server that holds the Paystack secret key
+  // (the same calls as Vumakua ISP: POST /charge with mobile_money, and transaction/initialize).
+  // That server answers:
+  //   POST {PAY_API}/mpesa   {amount, email, phone: "2547XXXXXXXX"} -> {reference, display_text}
+  //   GET  {PAY_API}/status?reference=...                        -> {status: "success"|"pending"|"failed", message}
+  //   POST {PAY_API}/card    {amount, email}                      -> {authorization_url}
+  // Until PAY_API is set, payments fall back to Paystack's popup with the chosen method preselected.
+  var PAY_API = "";
+  var PAYSTACK_KEY = "pk_live_8a364e85699350340d7651891a6d8afe5f922957"; // a pk_ key is public by design
   var dialog = document.getElementById("coffee");
   var openers = document.querySelectorAll('[data-open="coffee"]');
   if (!dialog || !openers.length) return;
   var form = dialog.querySelector("form");
   var errorEl = dialog.querySelector(".coffee-error");
   var payBtn = document.getElementById("coffee-pay");
+  var body = dialog.querySelector(".pay-body");
+  var wait = dialog.querySelector(".pay-wait");
+  var waitText = dialog.querySelector(".pay-wait-text");
+  var phoneInput = document.getElementById("coffee-phone");
+  var poller = null;
 
+  function picked(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
   function showError(msg) {
     errorEl.textContent = msg;
     errorEl.hidden = !msg;
+  }
+  function setWaiting(on, text) {
+    body.hidden = on;
+    wait.hidden = !on;
+    payBtn.hidden = on;
+    if (text) waitText.textContent = text;
+  }
+  function reset() {
+    clearTimeout(poller);
+    poller = null;
+    setWaiting(false);
+    showError("");
+    payBtn.disabled = false;
+  }
+  function syncForm() {
+    var method = picked("pay-method");
+    dialog.querySelectorAll("[data-panel]").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-panel") !== method;
+    });
+    payBtn.textContent = "Pay KES " + Number(picked("pay-amount")).toLocaleString("en-KE");
+  }
+  form.addEventListener("change", syncForm);
+
+  // 0712 345 678, 712345678, +254 712 345 678 and 254712345678 all become 254712345678
+  function mpesaNumber(raw) {
+    var d = raw.replace(/\D/g, "");
+    if (/^0[71]\d{8}$/.test(d)) d = "254" + d.slice(1);
+    else if (/^[71]\d{8}$/.test(d)) d = "254" + d;
+    return /^254[71]\d{8}$/.test(d) ? d : "";
+  }
+
+  function succeed(reference) {
+    window.location.href = ROOT + "success-page.html?reference=" + encodeURIComponent(reference);
+  }
+
+  function api(path, payload) {
+    return fetch(PAY_API + path, payload ? {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    } : {}).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error(data.message || "The payment server said no (" + r.status + ").");
+        return data;
+      });
+    });
+  }
+
+  function poll(reference, tries) {
+    poller = setTimeout(function () {
+      api("/status?reference=" + encodeURIComponent(reference)).then(function (data) {
+        if (data.status === "success") return succeed(reference);
+        if (data.status === "failed") {
+          setWaiting(false);
+          payBtn.disabled = false;
+          return showError(data.message || "M-Pesa didn't complete the payment. Try again.");
+        }
+        if (tries > 1) return poll(reference, tries - 1);
+        setWaiting(false);
+        payBtn.disabled = false;
+        showError("No confirmation yet. If you entered your PIN, Paystack will still email your receipt.");
+      }, function () { if (tries > 1) poll(reference, tries - 1); });
+    }, 4000);
   }
 
   function loadPaystack(cb) {
@@ -201,25 +279,8 @@
     document.head.appendChild(s);
   }
 
-  openers.forEach(function (opener) {
-    opener.addEventListener("click", function () {
-      showError("");
-      payBtn.disabled = false;
-      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
-    });
-  });
-
-  dialog.querySelector("[data-close]").addEventListener("click", function () {
-    dialog.close();
-  });
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault(); // Cancel is type="button", so every submit (button or Enter) means pay
-    var email = document.getElementById("coffee-email").value.trim();
-    var amount = parseInt(document.getElementById("coffee-amount").value, 10);
-    if (!email) return showError("Enter your email so Paystack can send your receipt.");
-    showError("");
-    payBtn.disabled = true;
+  // Fallback while there is no server: Paystack's popup, opened on the method chosen here.
+  function payWithPopup(email, amount, method, phone) {
     loadPaystack(function () {
       try {
         var handler = window.PaystackPop.setup({
@@ -227,14 +288,12 @@
           email: email,
           amount: amount * 100,
           currency: "KES",
+          channels: [method === "mpesa" ? "mobile_money" : "card"],
+          metadata: phone ? { phone: phone } : {},
           ref: "coffee_" + Date.now() + "_" + Math.random().toString(36).slice(2, 11),
           label: "Buy Coffee for Prof Gekonge1",
-          callback: function (response) {
-            window.location.href = ROOT + "success-page.html?reference=" + encodeURIComponent(response.reference);
-          },
-          onClose: function () {
-            payBtn.disabled = false;
-          }
+          callback: function (response) { succeed(response.reference); },
+          onClose: function () { payBtn.disabled = false; }
         });
         dialog.close();
         handler.openIframe();
@@ -242,6 +301,55 @@
         showError("Paystack couldn't start the payment. Check the email address and try again.");
         payBtn.disabled = false;
       }
+    });
+  }
+
+  openers.forEach(function (opener) {
+    opener.addEventListener("click", function () {
+      reset();
+      syncForm();
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    });
+  });
+
+  dialog.querySelector("[data-close]").addEventListener("click", function () {
+    reset();
+    dialog.close();
+  });
+  dialog.addEventListener("close", reset);
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); // Cancel is type="button", so every submit (button or Enter) means pay
+    var email = document.getElementById("coffee-email").value.trim();
+    var amount = parseInt(picked("pay-amount"), 10);
+    var method = picked("pay-method");
+    var phone = "";
+    if (method === "mpesa") {
+      phone = mpesaNumber(phoneInput.value);
+      if (!phone) { phoneInput.focus(); return showError("Enter the Safaricom number that will pay, like 0712 345 678."); }
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("Enter your email so Paystack can send your receipt.");
+    showError("");
+    payBtn.disabled = true;
+
+    if (!PAY_API) return payWithPopup(email, amount, method, phone);
+
+    if (method === "card") {
+      return api("/card", { amount: amount, email: email }).then(function (data) {
+        window.location.href = data.authorization_url;
+      }).catch(function (err) {
+        showError(err.message || "Couldn't reach the payment server. Try again.");
+        payBtn.disabled = false;
+      });
+    }
+    setWaiting(true, "Sending the prompt to " + phoneInput.value.trim() + "...");
+    api("/mpesa", { amount: amount, email: email, phone: phone }).then(function (data) {
+      setWaiting(true, data.display_text || "Enter your M-Pesa PIN on the prompt to finish paying.");
+      poll(data.reference, 30); // about two minutes
+    }).catch(function (err) {
+      setWaiting(false);
+      showError(err.message || "Couldn't reach the payment server. Try again.");
+      payBtn.disabled = false;
     });
   });
 })();

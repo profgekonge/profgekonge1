@@ -372,6 +372,24 @@ MORE = [
     ("RentalMS", "Rent tracking for landlords: properties, rooms, tenants, due dates and payments.", "Django", 2024),
 ]
 
+# Business apps built on Google AppSheet, with Google Sheets as the database. Years are
+# when each app's folder was created in Drive. Descriptions come from what each app's
+# folder holds (its sheets, document templates and automation tasks).
+APPSHEET = [
+    {"name": "MPOS1", "year": 2023, "kind": "Point of sale",
+     "line": "Records sales, makes a PDF of each sale and puts together a weekly sales report on its own.",
+     "stack": "AppSheet, Google Sheets, automation"},
+    {"name": "Urban-Net", "year": 2023, "kind": "Product catalogue",
+     "line": "A catalogue of products, each with its own photo, kept in a Google Sheet anyone on the team can update.",
+     "stack": "AppSheet, Google Sheets"},
+    {"name": "Rental v2", "year": 2024, "kind": "Rental management",
+     "line": "The second version of my rental app. It creates invoices and emails them as PDF attachments.",
+     "stack": "AppSheet, Google Sheets, automation"},
+    {"name": "Data Collector", "year": 2024, "kind": "Data collection",
+     "line": "Collects records from a phone into a Google Sheet, and keeps them safe when the connection drops.",
+     "stack": "AppSheet, Google Sheets"},
+]
+
 SERVICES = [
     ("Web platforms", "Business systems, portals and SaaS in Django and PostgreSQL, deployed with Docker and Nginx, and looked after once they are live."),
     ("Payments and billing", "M-Pesa and Paystack checkouts, subscriptions and invoices, and MikroTik hotspot billing for internet providers."),
@@ -382,7 +400,8 @@ SERVICES = [
 
 # Founder timeline: dates are when each repository was created.
 TIMELINE = [
-    ("2024", "Started building for landlords", "RentalMS tracks properties, rooms, tenants and rent."),
+    ("2023", "First business apps on AppSheet", "MPOS1, a point of sale, and Urban-Net, a product catalogue, built on AppSheet and Google Sheets."),
+    ("2024", "Started building for landlords", "RentalMS tracks properties, rooms, tenants and rent. Rental v2 and Data Collector followed on AppSheet."),
     ("2025", "Launched Vumakua and ShopKit", "Vumakua's online assessments went live, then ShopKit, point of sale for Kenyan shops."),
     ("Early 2026", "Client work through Espenenza", "Websites, business systems and apps for clients, booked through Espenenza. Spoti MS and a clinic website followed."),
     ("Mid 2026", "Products for students and groups", "OffCampus hostels, Vumakua Vote, Vumakua Chama, Org Store and Plagiarism Checker."),

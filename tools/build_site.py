@@ -217,7 +217,7 @@ def footer(root, cta=True):
         band = f"""<section class="cta-band" aria-labelledby="cta-h">
   <div class="wrap cta-row">
     <h2 id="cta-h">Have something you want built?</h2>
-    <p>Tell me what it should do. I reply within a day with questions, a rough plan and a price range.</p>
+    <p>Tell me what it should do. I reply with questions, a rough plan and a price range.</p>
     <a class="btn btn-light" href="{root}contact/">Send me a brief</a>
   </div>
 </section>
@@ -227,7 +227,7 @@ def footer(root, cta=True):
   <div class="wrap foot-grid">
     <div class="foot-brand">
       <img src="{root}assets/img/logo-sm.webp" width="{LOGO_SM[0]}" height="{LOGO_SM[1]}" alt="Fidelis Gekonge's logo" loading="lazy">
-      <p>Fidelis Gekonge, Kisii, Kenya.<br>Founder of Espenenza and Vumakua.</p>
+      <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Kisii, Kenya. Working with clients in any country.</p>
     </div>
     <ul class="foot-links" aria-label="Elsewhere">
       <li><a href="mailto:{c.EMAIL}">{c.EMAIL}</a></li>
@@ -268,15 +268,33 @@ def footer(root, cta=True):
 """
 
 
+ESPENENZA = "https://espenenza.com"
+SPAWN = "https://spawndeveloper.espenenza.com"
+
+
+def routes(brief_href):
+    """Three ways to work together: hire me, book the studio, or book the developers."""
+    items = [
+        ("Hire me", "For a role on your team, or a project I design and build myself. Send a short brief by email or WhatsApp.",
+         brief_href, "Send me a brief", "btn"),
+        ("Book a project with Espenenza", "A software studio for websites, business systems and mobile apps. Start a project on their site.",
+         ESPENENZA, "Book on espenenza.com", "btn btn-ghost"),
+        ("Meet my developers", "Spawn Developers, the developers I work with, build software products, websites and automation for startups and growing companies.",
+         SPAWN, "Meet Spawn Developers", "btn btn-ghost"),
+    ]
+    return '<ul class="routes">' + "".join(
+        f'<li class="route reveal" style="--d:{i}"><h3>{e(t)}</h3><p>{e(d)}</p><a class="{cls}" href="{href}">{e(label)}</a></li>'
+        for i, (t, d, href, label, cls) in enumerate(items)) + "</ul>"
+
+
 def person(root_url=c.SITE):
     return {
-        "@type": "Person", "@id": c.SITE + "#me", "name": "Fidelis Gekonge", "alternateName": "Prof. Gekonge",
+        "@type": "Person", "@id": c.SITE + "#me", "name": "Fidelis Gekonge", "alternateName": ["Prof Gekonge1", "Prof. Gekonge", "Prof Gekonge"],
         "url": c.SITE, "image": c.SITE + "assets/img/logo.png", "email": "mailto:" + c.EMAIL,
         "jobTitle": "Founder and full-stack developer",
         "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"},
         "sameAs": [c.GITHUB, c.LINKEDIN, c.X],
-        "worksFor": [{"@type": "Organization", "name": "Espenenza", "url": "https://espenenza.com"},
-                     {"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"}],
+        "worksFor": [{"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"}],
         "knowsAbout": ["Django", "PostgreSQL", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "M-Pesa Daraja", "MikroTik"],
     }
 
@@ -293,7 +311,8 @@ def webpage(path, name):
 
 # ---------------------------------------------------------------- pages
 
-FEATURED = ["vumakua-isp", "shopkit", "witness-homes", "school-erp"]
+FEATURED = ["vumakua-isp", "dr-drive", "shopkit", "witness-homes", "school-erp"]
+HERO_SLIDES = ["vumakua-isp", "dr-drive", "shopkit", "witness-homes", "vumakua-assessments", "vumakua-labs"]
 
 
 def case_by(slug):
@@ -303,13 +322,29 @@ def case_by(slug):
 def page_home():
     root = ""
     live = [x for x in c.CASES if x["status"] == "live"]
-    ticker = "".join(
-        f'<li><a href="{x["url"]}"><span class="dot" aria-hidden="true"></span><b>{e(x["name"])}</b> {e(domain(x["url"]))}</a></li>'
-        for x in live)
+    def ticker(hidden=False):
+        tab = ' tabindex="-1"' if hidden else ""
+        items = "".join(
+            f'<li><a href="{x["url"]}"{tab}><span class="dot" aria-hidden="true"></span><b>{e(x["name"])}</b> {e(domain(x["url"]))}</a></li>'
+            for x in live)
+        return f'<ul class="ticker"{" aria-hidden=\"true\"" if hidden else ""}>{items}</ul>'
+    slides, dots = [], []
+    for n, slug in enumerate(HERO_SLIDES):
+        x = case_by(slug)
+        src, alt = x["shot"]
+        w, h = size(src)
+        # not lazy: hidden slides would never load, and they are small
+        lazy = ' fetchpriority="low"' if n else ' fetchpriority="high"'
+        active = " is-active" if n == 0 else ""
+        slides.append(f'<img class="hero-slide{active}" src="assets/img/{src}" width="{w}" height="{h}" alt="{e(alt)}"'
+                      f' data-name="{e(x["name"])}" data-href="work/{slug}/"{lazy} decoding="async">')
+        dots.append(f'<button type="button" data-slide="{n}" aria-label="Show {e(x["name"])}"'
+                    f'{" aria-current=\"true\"" if n == 0 else ""}></button>')
+    first = case_by(HERO_SLIDES[0])
     slabs = []
     for i, slug in enumerate(FEATURED):
         x = case_by(slug)
-        slabs.append(f"""<article class="slab{' slab-flip' if i % 2 else ''}">
+        slabs.append(f"""<article class="slab reveal{' slab-flip' if i % 2 else ''}">
   <a class="slab-visual" href="work/{slug}/" tabindex="-1" aria-hidden="true">{visual(x, root)}</a>
   <div class="slab-text">
     {status(x['status'])}
@@ -323,62 +358,78 @@ def page_home():
     for a in c.APPS:
         icon = (f'<img class="app-icon" src="assets/img/{a["icon"]}" width="96" height="96" alt="{e(a["name"])} icon" loading="lazy">'
                 if a["icon"] else (HOMEGYM_ICON if a["slug"] == "home-gym" else CRAFT_ICON))
-        apps.append(f'<li><a href="apps/#app-{a["slug"]}">{icon}<b>{e(a["name"])}</b><span>{e(" and ".join(p for _, p in a["downloads"]) or "Source code")}</span></a></li>')
-    services = "".join(f"<li><h3>{e(t)}</h3><p>{e(d)}</p></li>" for t, d in c.SERVICES)
-    desc = ("Fidelis Gekonge (Prof. Gekonge), founder of Espenenza and Vumakua. Full-stack developer in Kenya "
-            "building web platforms, Android and Windows apps.")
+        apps.append(f'<li class="reveal" style="--d:{len(apps)}"><a href="apps/#app-{a["slug"]}">{icon}<b>{e(a["name"])}</b><span>{e(" and ".join(p for _, p in a["downloads"]) or "Source code")}</span></a></li>')
+    services = "".join(f'<li class="reveal" style="--d:{i}"><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(c.SERVICES))
+    desc = ("Fidelis Gekonge (Prof Gekonge1), founder of Vumakua. Full-stack developer building web platforms, "
+            "payments, Android and Windows apps for clients anywhere.")
     jsonld = [person(), {"@type": "WebSite", "@id": c.SITE + "#site", "url": c.SITE, "name": "Fidelis Gekonge",
                          "publisher": {"@id": c.SITE + "#me"}}]
-    out = head(title="Fidelis Gekonge (Prof. Gekonge) · Founder & Full-Stack Developer, Kenya",
+    out = head(title="Fidelis Gekonge (Prof Gekonge1) · Founder of Vumakua & Full-Stack Developer",
                desc=desc, path="", root=root, jsonld=jsonld)
     out += header(root)
-    out += f"""<section class="hero" aria-labelledby="hero-h">
+    out += f"""<section class="hero" aria-labelledby="hero-h" data-carousel>
+  <div class="hero-stage">{"".join(slides)}</div>
+  <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-text">
-      <p class="hello">Fidelis Gekonge, also known as Prof. Gekonge</p>
-      <h1 id="hero-h">I build the software Kenyan businesses run on.</h1>
-      <p class="lede">I founded Espenenza and Vumakua. I design, build and run web platforms, payment systems, Android apps and Windows apps, from the first sketch to the server they live on.</p>
-      <div class="hero-actions">
+      <div class="fold fold-mini" aria-hidden="true">
+        <img class="fold-ink" src="assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+        <img class="fold-green" src="assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+      </div>
+      <p class="hello rise" style="--d:1">Fidelis Gekonge, known online as Prof Gekonge1</p>
+      <h1 id="hero-h" class="lines"><span><span style="--d:2">I build the software</span></span> <span><span style="--d:3">businesses run on.</span></span></h1>
+      <p class="lede rise" style="--d:5">I lead Vumakua. From Kisii, Kenya, I design, build and run web platforms, payment systems, Android apps and Windows apps for clients in any country, from the first sketch to the server they live on.</p>
+      <div class="hero-actions rise" style="--d:6">
         <a class="btn" href="work/">See my work</a>
         <a class="btn btn-ghost" href="contact/">Start a project</a>
       </div>
-      <p class="open">Open to freelance projects and full-time roles.</p>
+      <p class="open rise" style="--d:7">Open to freelance projects and full-time roles, remote or on site.</p>
     </div>
-    <div class="fold" aria-hidden="true">
-      <img class="fold-ink" src="assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-      <img class="fold-green" src="assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
-    </div>
+  </div>
+  <div class="wrap hero-controls">
+    <a class="slide-link" data-slide-link href="work/{first['slug']}/"><span>On screen:</span> <b>{e(first['name'])}</b></a>
+    <div class="slide-dots">{"".join(dots)}</div>
+    <button class="slide-toggle" type="button" data-carousel-toggle aria-pressed="false">Pause slideshow</button>
   </div>
 </section>
 <section class="ribbon" aria-labelledby="live-h">
   <div class="wrap">
     <h2 id="live-h">Live right now</h2>
-    <ul class="ticker">{ticker}</ul>
   </div>
+  <div class="marquee"><div class="marquee-track">{ticker()}{ticker(hidden=True)}</div></div>
 </section>
 <section class="section" aria-labelledby="work-h">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head reveal">
       <h2 id="work-h">Selected work</h2>
-      <p>Products I run, and systems I built for clients. <a href="work/">All {len(c.CASES) + len(c.MORE)} projects</a></p>
+      <p>Products I run, and systems I built for clients. <a href="work/">All {len(c.CASES) + len(c.APPS) + len(c.MORE)} projects</a></p>
     </div>
     {"".join(slabs)}
   </div>
 </section>
 <section class="section section-soft" aria-labelledby="apps-h">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head reveal">
       <h2 id="apps-h">Free apps</h2>
       <p>Small tools I made because I needed them. <a href="apps/">Download them</a></p>
     </div>
     <ul class="app-shelf">{"".join(apps)}</ul>
   </div>
 </section>
+<section class="section" aria-labelledby="hire-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="hire-h">Three ways to work with me</h2>
+      <p>Pick the one that fits the job, wherever you are.</p>
+    </div>
+    {routes("contact/")}
+  </div>
+</section>
 <section class="section" aria-labelledby="services-h">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head reveal">
       <h2 id="services-h">What I can build for you</h2>
-      <p>One person from design to deployment, with a company behind him when the job is bigger.</p>
+      <p>One person from design to deployment, and a team of developers when the job is bigger.</p>
     </div>
     <ul class="services">{services}</ul>
   </div>
@@ -393,7 +444,7 @@ def page_work():
     rows = []
     for x in c.CASES:
         thumb = visual(x, root, frame=False)
-        rows.append(f"""<li class="row" data-groups="{' '.join(x['groups'])}">
+        rows.append(f"""<li class="row reveal" data-groups="{' '.join(x['groups'])}">
   <a href="{x['slug']}/">
     <span class="row-thumb">{thumb}</span>
     <span class="row-body"><b>{e(x['name'])}</b><span>{e(x['line'])}</span></span>
@@ -403,7 +454,7 @@ def page_work():
     for a in c.APPS:
         icon = (f'<img src="{root}assets/img/{a["icon"]}" width="96" height="96" alt="" loading="lazy">'
                 if a["icon"] else (HOMEGYM_ICON if a["slug"] == "home-gym" else CRAFT_ICON).replace('role="img"', 'aria-hidden="true"'))
-        rows.append(f"""<li class="row row-app" data-groups="app">
+        rows.append(f"""<li class="row row-app reveal" data-groups="app">
   <a href="{root}apps/#app-{a['slug']}">
     <span class="row-thumb row-icon">{icon}</span>
     <span class="row-body"><b>{e(a['name'])}</b><span>{e(a['line'].split('. ')[0].rstrip('.'))}.</span></span>
@@ -437,7 +488,7 @@ def page_work():
 </section>
 <section class="section section-soft" aria-labelledby="more-h">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head reveal">
       <h2 id="more-h">More I have built</h2>
       <p>Smaller products, tools and experiments. Most are private; ask me about any of them.</p>
     </div>
@@ -465,7 +516,7 @@ def page_case(i):
     if x.get("shot2"):
         src, alt = x["shot2"]
         extra = (f'<figure class="case-second"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i>'
-                 f'<span>not public yet</span></div><img src="{root}assets/img/{src}" width="{size(src)[0]}" height="{size(src)[1]}" alt="{e(alt)}" '
+                 f'<span>{e(domain(x["url"])) if x["url"] else "not public yet"}</span></div><img src="{root}assets/img/{src}" width="{size(src)[0]}" height="{size(src)[1]}" alt="{e(alt)}" '
                  f'loading="lazy" decoding="async"></div></figure>')
     note = f'<figcaption>{e(x["shot_note"])}</figcaption>' if x.get("shot_note") else ""
     if x.get("confidential"):
@@ -519,7 +570,7 @@ def page_apps():
             f'<img src="{root}assets/img/{s}" width="{w}" height="{h}" alt="{e(alt)}" loading="lazy" decoding="async">'
             for s, w, h, alt in a["shots"])
         note = f'<p class="note">{e(a["note"])}</p>' if a["note"] else ""
-        blocks.append(f"""<article class="app" id="app-{a['slug']}" aria-labelledby="h-{a['slug']}">
+        blocks.append(f"""<article class="app reveal" id="app-{a['slug']}" aria-labelledby="h-{a['slug']}">
   <div class="app-head">{icon}<div><h2 id="h-{a['slug']}">{e(a['name'])}</h2>{status(a['status'])}</div></div>
   <div class="app-main">
     <p>{e(a['line'])}</p>
@@ -557,10 +608,10 @@ def page_apps():
 
 def page_about():
     root = "../"
-    steps = "".join(f'<li><span class="when">{e(w)}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in c.TIMELINE)
-    desc = ("About Fidelis Gekonge, also called Prof. Gekonge: founder of Espenenza and Vumakua in Kisii, Kenya, and how "
+    steps = "".join(f'<li class="reveal"><span class="when">{e(w)}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in c.TIMELINE)
+    desc = ("About Fidelis Gekonge, known online as Prof Gekonge1: founder of Vumakua, based in Kisii, Kenya, and how "
             "his products and client work grew from 2024.")
-    out = head(title="About Fidelis Gekonge, founder of Espenenza and Vumakua", desc=desc, path="about/", root=root,
+    out = head(title="About Fidelis Gekonge, founder of Vumakua", desc=desc, path="about/", root=root,
                jsonld=[{"@type": "ProfilePage", "@id": c.SITE + "about/", "url": c.SITE + "about/",
                         "mainEntity": person()}, crumbs(("Home", ""), ("About", "about/"))])
     out += header(root, "About")
@@ -568,7 +619,7 @@ def page_about():
   <div class="wrap about-head">
     <div>
       <h1>About me</h1>
-      <p class="lede">I'm Fidelis Gekonge. People call me Prof. Gekonge. I build software for businesses in Kenya and run two companies that do the same.</p>
+      <p class="lede">I'm Fidelis Gekonge, known online as Prof Gekonge1. I build software for businesses and organisations, and I am growing Vumakua into a company that does the same at a bigger scale.</p>
     </div>
     <div class="fold fold-static about-mark" role="img" aria-label="My logo: a green and black ribbon folded into an S">
       <img class="fold-ink" src="{root}assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
@@ -578,14 +629,14 @@ def page_about():
 </section>
 <section class="section section-tight">
   <div class="wrap"><div class="prose">
-    <p><a href="https://espenenza.com">Espenenza</a> is my software company. We build websites, business systems and Android apps for clients. <a href="https://vumakua.com">Vumakua</a> is where I build my own products: online assessments, ISP billing, physics labs and private AI.</p>
+    <p><a href="https://vumakua.com">Vumakua</a> is where I build my own products: online assessments, ISP billing, physics labs, a driving test simulator and private AI. I am growing it into a solutions company that builds and runs software for organisations in Kenya and other countries.</p>
     <p>I work across the whole stack. Most of my systems run on Django and PostgreSQL in Docker behind Nginx, take payments through M-Pesa and Paystack, and come with Android apps in Kotlin or Windows apps in C++ and Qt. I deploy and look after what I build.</p>
     <p>I am open to freelance projects, partnerships and full-time roles where I can own a product from the first sketch to the server.</p>
   </div></div>
 </section>
 <section class="section section-soft" aria-labelledby="time-h">
   <div class="wrap">
-    <div class="section-head"><h2 id="time-h">How it grew</h2><p>Dated from when each project started.</p></div>
+    <div class="section-head reveal"><h2 id="time-h">How it grew</h2><p>Dated from when each project started.</p></div>
     <ol class="timeline">{steps}</ol>
   </div>
 </section>
@@ -614,8 +665,11 @@ def page_contact():
     out += f"""<section class="page-head">
   <div class="wrap">
     <h1>Start a project</h1>
-    <p class="lede">Answer a few questions and send them by email or WhatsApp. Hiring for a role instead? Email me and I will send my CV.</p>
+    <p class="lede">Hire me directly, book a project with Espenenza, or meet my developers. For a brief to me, answer a few questions below and send them by email or WhatsApp. Hiring for a role? Email me and I will send my CV.</p>
   </div>
+</section>
+<section class="section section-tight" aria-label="Ways to work with me">
+  <div class="wrap">{routes("#brief")}</div>
 </section>
 <section class="section section-tight">
   <div class="wrap contact-grid">

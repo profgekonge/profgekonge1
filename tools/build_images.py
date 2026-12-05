@@ -24,6 +24,8 @@ SHOTS = {
     "witness-local.png": ("shot-witness.webp", 0),
     "witness-list.png": ("shot-witness-list.webp", 0),
     "oexam-local.png": ("shot-assessments.webp", 32),  # drop the local "under development" bar
+    "drdrive-play.png": ("shot-drdrive.webp", 0),
+    "drdrive.vumakua.com.png": ("shot-drdrive-home.webp", 0),
 }
 
 

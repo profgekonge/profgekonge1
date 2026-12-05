@@ -45,6 +45,66 @@
     });
   });
 
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Home hero: screenshots of the work crossfade behind the headline
+  var hero = document.querySelector("[data-carousel]");
+  if (hero) {
+    var slides = hero.querySelectorAll(".hero-slide");
+    var dots = hero.querySelectorAll("[data-slide]");
+    var slideLink = hero.querySelector("[data-slide-link]");
+    var toggle = hero.querySelector("[data-carousel-toggle]");
+    var current = 0, timer = null, paused = reduceMotion;
+    var show = function (n) {
+      slides[current].classList.remove("is-active");
+      dots[current].removeAttribute("aria-current");
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add("is-active");
+      dots[current].setAttribute("aria-current", "true");
+      slideLink.href = slides[current].getAttribute("data-href");
+      slideLink.querySelector("b").textContent = slides[current].getAttribute("data-name");
+    };
+    var stop = function () { clearInterval(timer); timer = null; };
+    var start = function () {
+      if (timer || paused || document.hidden) return;
+      timer = setInterval(function () { show(current + 1); }, 5500);
+    };
+    toggle.setAttribute("aria-pressed", String(paused));
+    toggle.addEventListener("click", function () {
+      paused = !paused;
+      toggle.setAttribute("aria-pressed", String(paused));
+      if (paused) stop(); else start();
+    });
+    dots.forEach(function (dot) {
+      dot.addEventListener("click", function () {
+        stop();
+        show(parseInt(dot.getAttribute("data-slide"), 10));
+        start();
+      });
+    });
+    // Hold still while someone is using the controls or the tab is in the background
+    hero.addEventListener("focusin", stop);
+    hero.addEventListener("focusout", start);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+    start();
+  }
+
+  // Reveal sections as they scroll into view
+  var reveals = document.querySelectorAll(".reveal");
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          seen.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    reveals.forEach(function (el) { seen.observe(el); });
+  }
+
   // Work page filter
   var chips = document.querySelectorAll("[data-filter]");
   var rows = document.querySelectorAll(".rows .row");
@@ -154,7 +214,7 @@
           amount: amount * 100,
           currency: "KES",
           ref: "coffee_" + Date.now() + "_" + Math.random().toString(36).slice(2, 11),
-          label: "Buy Coffee for Prof. Gekonge",
+          label: "Buy Coffee for Prof Gekonge1",
           callback: function (response) {
             window.location.href = ROOT + "success-page.html?reference=" + encodeURIComponent(response.reference);
           },

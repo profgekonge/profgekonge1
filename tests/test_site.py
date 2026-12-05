@@ -290,7 +290,8 @@ class HomeTests(unittest.TestCase):
         self.assertEqual(len(people), 1)
         person = people[0]
         self.assertEqual(person["name"], "Fidelis Gekonge")
-        self.assertEqual(person["alternateName"], "Prof. Gekonge")
+        self.assertEqual(person["alternateName"][0], "Prof Gekonge1")
+        self.assertIn("Prof. Gekonge", person["alternateName"])  # still found by the older spelling
         for url in (c.GITHUB, c.LINKEDIN, c.X):
             self.assertIn(url, person["sameAs"])
 
@@ -300,13 +301,93 @@ class HomeTests(unittest.TestCase):
             if p["status"] == "live":
                 self.assertIn(p["url"], hrefs)
 
+    def test_name_is_prof_gekonge1(self):
+        self.assertIn("Prof Gekonge1", self.p.visible)
+        self.assertIn("Prof Gekonge1", self.p.title)
+        self.assertNotIn("Prof. Gekonge", self.p.visible)
+
+    def test_hero_carousel(self):
+        slides = [a for a in self.p.attr("img") if "hero-slide" in a.get("class", "")]
+        self.assertGreaterEqual(len(slides), 5)
+        for img in slides:
+            self.assertTrue(img.get("alt"))
+            self.assertTrue(img["src"].startswith("assets/img/shot-"))
+        self.assertFalse([i for i in slides if i.get("loading") == "lazy"])  # hidden slides must still load
+        self.assertEqual(slides[0].get("fetchpriority"), "high")
+        toggle = [b for b in self.p.attr("button") if "data-carousel-toggle" in b]
+        self.assertEqual(len(toggle), 1)  # moving content needs a pause control
+        self.assertEqual(toggle[0].get("aria-pressed"), "false")
+        self.assertTrue([a for a in self.p.attr("a") if "data-slide-link" in a])
+        js = read("assets/js/site.js")
+        self.assertIn("data-carousel", js)
+        self.assertIn("prefers-reduced-motion", js)
+
     def test_hero_logo_fold(self):
         srcs = [i.get("src") for i in self.p.attr("img")]
         self.assertIn("assets/img/logo-green.webp", srcs)
         self.assertIn("assets/img/logo-ink.webp", srcs)
 
 
+class PositioningTests(unittest.TestCase):
+    """Fidelis leads Vumakua; Espenenza and Spawn Developers are where clients can book work."""
+    ESPENENZA = "https://espenenza.com"
+    SPAWN = "https://spawndeveloper.espenenza.com"
+
+    def test_not_described_as_espenenza_founder(self):
+        for name in all_html() + ["tools/content.py"]:
+            text = read(name)
+            for phrase in (r"founder of Espenenza", r"founded Espenenza", r"Espenenza and Vumakua",
+                           r"Founder and CEO", r"my software company", r"two companies"):
+                with self.subTest(page=name, phrase=phrase):
+                    self.assertIsNone(re.search(phrase, text, re.I))
+
+    def test_person_works_for_vumakua(self):
+        person = [i for i in load("index.html").items() if i["@type"] == "Person"][0]
+        self.assertEqual([o["name"] for o in person["worksFor"]], ["Vumakua"])
+
+    def test_hero_not_limited_to_kenya(self):
+        p = load("index.html")
+        h1 = p.text.split('id="hero-h"')[1].split("</h1>")[0]
+        self.assertNotIn("Kenya", h1)
+        self.assertNotIn("Kenya", p.title)
+        self.assertIn("any country", p.visible)
+
+    def test_booking_routes(self):
+        for name in ("index.html", "contact/index.html"):
+            with self.subTest(page=name):
+                hrefs = {a.get("href") for a in load(name).attr("a")}
+                self.assertIn(self.ESPENENZA, hrefs)
+                self.assertIn(self.SPAWN, hrefs)
+        visible = load("contact/index.html").visible
+        self.assertIn("Book a project with Espenenza", visible)
+        self.assertIn("Meet my developers", visible)
+
+
+class MotionTests(unittest.TestCase):
+    def test_scroll_reveal_and_marquee(self):
+        css = read("assets/css/site.css")
+        js = read("assets/js/site.js")
+        self.assertIn("IntersectionObserver", js)
+        for name in ("@keyframes marquee", "@keyframes kenburns", "@keyframes rise", ".reveal"):
+            self.assertIn(name, css)
+        # content stays visible when JavaScript is off: reveals only hide under html.js
+        self.assertIn(".js .reveal", css)
+        self.assertIsNone(re.search(r"^\.reveal\s*\{", css, re.M))
+
+    def test_marquee_copy_hidden_from_screen_readers(self):
+        p = load("index.html")
+        lists = [a for a in p.attr("ul") if "ticker" in a.get("class", "")]
+        self.assertEqual(len(lists), 2)
+        self.assertEqual(sum(1 for a in lists if a.get("aria-hidden") == "true"), 1)
+
+
 class WorkTests(unittest.TestCase):
+    def test_dr_drive_case(self):
+        p = load("work/dr-drive/index.html")
+        self.assertTrue(p.attr("a", href="https://drdrive.vumakua.com"))
+        self.assertIn("157", p.visible)
+        self.assertNotIn("Dr Drive", [m[0] for m in c.MORE])
+
     def test_index_links_every_case_and_filters(self):
         p = load("work/index.html")
         hrefs = {a.get("href") for a in p.attr("a")}

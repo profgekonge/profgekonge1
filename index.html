@@ -1,363 +1,191 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-root="">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fidelis Gekonge (Prof. Gekonge) · Founder &amp; Full-Stack Developer, Kenya</title>
-  <meta name="description" content="Fidelis Gekonge (Prof. Gekonge), founder and CEO of Espenenza and Vumakua. Full-stack developer in Kenya building web platforms, Android and desktop apps.">
-  <meta name="author" content="Fidelis Gekonge">
-  <meta name="theme-color" content="#021568">
-  <link rel="canonical" href="https://profgekonge.github.io/profgekonge1/">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
-
-  <meta property="og:type" content="profile">
-  <meta property="og:site_name" content="Fidelis Gekonge">
-  <meta property="og:title" content="Fidelis Gekonge: founder and full-stack developer">
-  <meta property="og:description" content="Founder and CEO of Espenenza and Vumakua. I build web platforms, Android and desktop apps that people in Kenya use every day.">
-  <meta property="og:url" content="https://profgekonge.github.io/profgekonge1/">
-  <meta property="og:image" content="https://profgekonge.github.io/profgekonge1/assets/img/og-card.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Fidelis Gekonge, founder and CEO, full-stack developer">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@profgekonge1">
-  <meta name="twitter:title" content="Fidelis Gekonge: founder and full-stack developer">
-  <meta name="twitter:description" content="Founder and CEO of Espenenza and Vumakua. Web platforms, Android and desktop apps from Kisii, Kenya.">
-  <meta name="twitter:image" content="https://profgekonge.github.io/profgekonge1/assets/img/og-card.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&amp;display=swap">
-  <link rel="stylesheet" href="assets/css/site.css">
-  <script defer src="assets/js/site.js"></script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "@id": "https://profgekonge.github.io/profgekonge1/#me",
-        "name": "Fidelis Gekonge",
-        "alternateName": "Prof. Gekonge",
-        "jobTitle": "Founder & CEO, Full-Stack Developer",
-        "url": "https://profgekonge.github.io/profgekonge1/",
-        "image": "https://profgekonge.github.io/profgekonge1/assets/img/og-card.png",
-        "email": "mailto:fidgek2@gmail.com",
-        "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"},
-        "worksFor": [
-          {"@type": "Organization", "name": "Espenenza", "url": "https://espenenza.com"},
-          {"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"},
-          {"@type": "Organization", "name": "mofi-tech"}
-        ],
-        "knowsAbout": ["Django", "Python", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "MikroTik", "M-Pesa", "Paystack", "Self-hosted LLMs"],
-        "sameAs": [
-          "https://github.com/profgekonge",
-          "https://www.linkedin.com/in/fidelis-gekonge-12126b310/",
-          "https://x.com/profgekonge1"
-        ]
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "GekongeBT",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Windows, Android",
-        "description": "Send files, folders and text between phones and computers on the same Wi-Fi. Works with Dukto.",
-        "author": {"@id": "https://profgekonge.github.io/profgekonge1/#me"},
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"}
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "MyDM",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Windows",
-        "description": "Download manager with multi-connection downloads, video and playlist downloads, MP3 conversion and magnet links.",
-        "author": {"@id": "https://profgekonge.github.io/profgekonge1/#me"},
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"}
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "Home Gym",
-        "applicationCategory": "HealthApplication",
-        "operatingSystem": "Android",
-        "description": "No-equipment home workouts with beginner to advanced plans and a progress calendar.",
-        "author": {"@id": "https://profgekonge.github.io/profgekonge1/#me"},
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"}
-      }
-    ]
-  }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidelis Gekonge (Prof. Gekonge) · Founder &amp; Full-Stack Developer, Kenya</title>
+<meta name="description" content="Fidelis Gekonge (Prof. Gekonge), founder of Espenenza and Vumakua. Full-stack developer in Kenya building web platforms, Android and Windows apps.">
+<link rel="canonical" href="https://profgekonge.github.io/profgekonge1/">
+<meta name="author" content="Fidelis Gekonge">
+<meta name="theme-color" content="#F3F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1A1B" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fidelis Gekonge">
+<meta property="og:title" content="Fidelis Gekonge (Prof. Gekonge) · Founder &amp; Full-Stack Developer, Kenya">
+<meta property="og:description" content="Fidelis Gekonge (Prof. Gekonge), founder of Espenenza and Vumakua. Full-stack developer in Kenya building web platforms, Android and Windows apps.">
+<meta property="og:url" content="https://profgekonge.github.io/profgekonge1/">
+<meta property="og:image" content="https://profgekonge.github.io/profgekonge1/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fidelis Gekonge's logo with the words Founder and full-stack developer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@profgekonge1">
+<meta name="twitter:title" content="Fidelis Gekonge (Prof. Gekonge) · Founder &amp; Full-Stack Developer, Kenya">
+<meta name="twitter:description" content="Fidelis Gekonge (Prof. Gekonge), founder of Espenenza and Vumakua. Full-stack developer in Kenya building web platforms, Android and Windows apps.">
+<meta name="twitter:image" content="https://profgekonge.github.io/profgekonge1/assets/img/og-card.png">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="assets/js/site.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://profgekonge.github.io/profgekonge1/#me", "name": "Fidelis Gekonge", "alternateName": "Prof. Gekonge", "url": "https://profgekonge.github.io/profgekonge1/", "image": "https://profgekonge.github.io/profgekonge1/assets/img/logo.png", "email": "mailto:fidgek2@gmail.com", "jobTitle": "Founder and full-stack developer", "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"}, "sameAs": ["https://github.com/profgekonge", "https://www.linkedin.com/in/fidelis-gekonge-12126b310/", "https://x.com/profgekonge1"], "worksFor": [{"@type": "Organization", "name": "Espenenza", "url": "https://espenenza.com"}, {"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"}], "knowsAbout": ["Django", "PostgreSQL", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "M-Pesa Daraja", "MikroTik"]}, {"@type": "WebSite", "@id": "https://profgekonge.github.io/profgekonge1/#site", "url": "https://profgekonge.github.io/profgekonge1/", "name": "Fidelis Gekonge", "publisher": {"@id": "https://profgekonge.github.io/profgekonge1/#me"}}]}</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <header class="top">
-    <div class="wrap top-row">
-      <a class="mark" href="#top" aria-label="Fidelis Gekonge, back to top"><span class="mark-tile">FG</span><span class="mark-name">Fidelis Gekonge</span></a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-      <nav id="nav" class="nav" aria-label="Main">
-        <a href="#apps">Apps</a>
-        <a href="#products">Products</a>
-        <a href="#work">Work</a>
-        <a href="#services">Services</a>
-        <a href="#contact" class="nav-cta">Hire me</a>
-        <button class="theme-btn" type="button" aria-label="Switch colour theme"><span aria-hidden="true">◐</span></button>
-      </nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="Fidelis Gekonge, home">
+      <img src="assets/img/logo-sm.webp" width="240" height="152" alt="">
+      <span>Fidelis Gekonge</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <ul><li><a href="work/">Work</a></li><li><a href="apps/">Apps</a></li><li><a href="about/">About</a></li><li><a href="contact/">Contact</a></li></ul>
+      <button class="theme-btn" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="hello">Fidelis Gekonge, also known as Prof. Gekonge</p>
+      <h1 id="hero-h">I build the software Kenyan businesses run on.</h1>
+      <p class="lede">I founded Espenenza and Vumakua. I design, build and run web platforms, payment systems, Android apps and Windows apps, from the first sketch to the server they live on.</p>
+      <div class="hero-actions">
+        <a class="btn" href="work/">See my work</a>
+        <a class="btn btn-ghost" href="contact/">Start a project</a>
+      </div>
+      <p class="open">Open to freelance projects and full-time roles.</p>
     </div>
-  </header>
-
-  <main id="main">
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="hello">Fidelis Gekonge, also known as Prof. Gekonge</p>
-          <h1>I build software that people in Kenya pay for and use every day.</h1>
-          <p class="lede">Founder and CEO of <strong>Espenenza</strong> and <strong>Vumakua</strong>. I design, code and run web platforms, Android apps and Windows desktop apps from Kisii. Available for freelance projects, contracts and full-time roles.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="#contact">Work with me</a>
-            <a class="btn btn-ghost" href="#apps">Download my apps</a>
-          </div>
-        </div>
-
-        <div class="radar" aria-label="Products I run">
-          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
-          <div class="you"><span>FG</span><small>You are here</small></div>
-          <a class="node n1" href="https://isp.vumakua.com"><b>Vumakua ISP</b><small>Live</small></a>
-          <a class="node n2" href="#app-gekongebt"><b>GekongeBT</b><small>Windows, Android</small></a>
-          <a class="node n3" href="https://labs.vumakua.com"><b>Vumakua Labs</b><small>Live</small></a>
-          <a class="node n4" href="#app-mydm"><b>MyDM</b><small>Windows</small></a>
-          <a class="node n5" href="https://espenenza.com"><b>Espenenza</b><small>Live</small></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="apps" aria-labelledby="apps-h">
-      <div class="wrap">
-        <h2 id="apps-h">Apps you can download</h2>
-        <p class="section-lede">Free to install. Windows apps come as an installer; Android apps come as an APK.</p>
-
-        <article class="app" id="app-gekongebt">
-          <figure class="app-shot">
-            <img src="assets/img/gekongebt-1.webp" width="1040" height="680" alt="GekongeBT showing nearby phones and computers on the same Wi-Fi, ready to receive files" loading="lazy">
-          </figure>
-          <div class="app-body">
-            <h3>GekongeBT</h3>
-            <p>Send files, folders and text between phones and computers on the same Wi-Fi, with no cables and no internet needed. It also talks to Dukto, so it works with the devices your friends already have.</p>
-            <ul class="facts">
-              <li>Desktop: C++17 and Qt 6</li>
-              <li>Android: Kotlin and Jetpack Compose</li>
-            </ul>
-            <div class="dl-row">
-              <a class="btn dl" data-dl="gekongebt-windows" data-label="Download for Windows" aria-disabled="true">Windows coming soon</a>
-              <a class="btn dl" data-dl="gekongebt-android" data-label="Download for Android" aria-disabled="true">Android coming soon</a>
-            </div>
-            <p class="note">Windows may show "Windows protected your PC". Choose More info, then Run anyway. On Android, allow installs from your browser when asked.</p>
-          </div>
-        </article>
-
-        <article class="app app-flip" id="app-mydm">
-          <figure class="app-shot">
-            <img src="assets/img/mydm-1.webp" width="1040" height="680" alt="MyDM download manager icon" loading="lazy">
-          </figure>
-          <div class="app-body">
-            <h3>MyDM</h3>
-            <p>A download manager for Windows. Splits big downloads over up to 32 connections, resumes after a dropped connection, saves videos and whole playlists in the quality you pick, converts to MP3, and catches magnet links from your browser.</p>
-            <ul class="facts">
-              <li>C++17 and Qt 6</li>
-              <li>Browser extension included</li>
-            </ul>
-            <div class="dl-row">
-              <a class="btn dl" data-dl="mydm-windows" data-label="Download for Windows" aria-disabled="true">Windows coming soon</a>
-            </div>
-            <p class="note">The installer is about 166 MB, so Google Drive will ask you to confirm the download once.</p>
-          </div>
-        </article>
-
-        <article class="app" id="app-homegym">
-          <figure class="app-shot">
-            <img src="assets/img/homegym-1.webp" width="720" height="481" alt="A man doing a full-body workout at home" loading="lazy">
-          </figure>
-          <div class="app-body">
-            <h3>Home Gym</h3>
-            <p>Workouts you can do at home with no equipment. Plans for abs, arms, chest, legs, shoulders and full body, from beginner to advanced, with a calendar that tracks your progress.</p>
-            <ul class="facts">
-              <li>Kotlin and Jetpack Compose</li>
-              <li><a href="https://github.com/profgekonge/Home-Gym">Source on GitHub</a></li>
-            </ul>
-            <div class="dl-row">
-              <a class="btn dl" data-dl="homegym-android" data-label="Download for Android" href="https://github.com/profgekonge/Home-Gym/raw/main/home-workout-no-equipment.apk">Download for Android</a>
-            </div>
-            <p class="note">On Android, allow installs from your browser when asked.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section section-ink" id="products" aria-labelledby="products-h">
-      <div class="wrap">
-        <h2 id="products-h">Companies and products I run</h2>
-        <ol class="products">
-          <li class="product product-lead">
-            <div class="product-head">
-              <h3><a href="https://isp.vumakua.com">Vumakua ISP Billing</a></h3>
-              <span class="live">Live</span>
-            </div>
-            <p>Hotspot and PPPoE billing for MikroTik internet providers in Kenya. Customers buy Wi-Fi on the provider's own portal and pay by M-Pesa or Paystack straight into the provider's account. Plans start at KES 500 a month.</p>
-            <p class="url">isp.vumakua.com</p>
-          </li>
-          <li class="product">
-            <div class="product-head">
-              <h3><a href="https://labs.vumakua.com">Vumakua Labs</a></h3>
-              <span class="live">Live</span>
-            </div>
-            <p>Interactive physics labs for students: predict, run the experiment, build the formula, then solve real problems. Works on phone and desktop.</p>
-            <p class="url">labs.vumakua.com</p>
-          </li>
-          <li class="product">
-            <div class="product-head">
-              <h3><a href="https://vumakua.com">Vumakua</a></h3>
-              <span class="live">Live</span>
-            </div>
-            <p>The company behind the ISP billing and Labs. Also building VumakuaAI, a private AI platform that runs on ordinary servers, plus online voting, chama management and an AI coding assistant for VS Code.</p>
-            <p class="url">vumakua.com</p>
-          </li>
-          <li class="product">
-            <div class="product-head">
-              <h3><a href="https://espenenza.com">Espenenza</a></h3>
-              <span class="live">Live</span>
-            </div>
-            <p>My software development company. We build custom websites, business systems and mobile apps for clients.</p>
-            <p class="url">espenenza.com</p>
-          </li>
-          <li class="product">
-            <div class="product-head">
-              <h3>mofi-tech and Mofi Tech School</h3>
-            </div>
-            <p>Online learning and exams for digital skills, with course delivery and timed online exams.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section" id="work" aria-labelledby="work-h">
-      <div class="wrap">
-        <h2 id="work-h">Selected work</h2>
-        <p class="section-lede">Systems I have designed and built for my companies and clients.</p>
-        <div class="work">
-          <article class="work-item work-wide">
-            <h3><a href="https://github.com/profgekonge/Craft-Worship">Craft Worship</a></h3>
-            <p>Free, open-source church presentation and livestreaming for Windows: lyrics, hymns by number, Bible verses, slides, cameras and the stream in one app.</p>
-            <p class="stack">TypeScript, open source</p>
-          </article>
-          <article class="work-item">
-            <h3>Dr Drive</h3>
-            <p>A driving-school simulator of the NTSA Model Town Board, with 15 exam challenges covering roundabouts, lane discipline and parking.</p>
-            <p class="stack">Django, HTML5 Canvas</p>
-          </article>
-          <article class="work-item">
-            <h3>School ERP</h3>
-            <p>Academics, exams, finance, HR, hostels, clearance and a student portal for a training institute.</p>
-            <p class="stack">Django</p>
-          </article>
-          <article class="work-item">
-            <h3>Hostel booking</h3>
-            <p>Off-campus hostel listings and bookings with a landlord dashboard.</p>
-            <p class="stack">Django, Docker, Kubernetes</p>
-          </article>
-          <article class="work-item">
-            <h3>Sports club platform</h3>
-            <p>Players, teams, finance, partners and media for sports organisations.</p>
-            <p class="stack">Django, Docker</p>
-          </article>
-          <article class="work-item">
-            <h3>WebStudy</h3>
-            <p>A Chrome extension that audits any page for SEO, accessibility, heading structure and link safety.</p>
-            <p class="stack">JavaScript, Manifest V3</p>
-          </article>
-          <article class="work-item">
-            <h3>HUD Launcher</h3>
-            <p>An Android home screen styled like the inside of a sci-fi helmet, with a spinning globe app drawer and a command console.</p>
-            <p class="stack">Kotlin</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-soft" id="services" aria-labelledby="services-h">
-      <div class="wrap">
-        <h2 id="services-h">What I can build for you</h2>
-        <div class="services">
-          <div>
-            <h3>Web platforms</h3>
-            <p>Business systems, portals and SaaS with Django, PostgreSQL, Docker and Nginx, deployed and maintained.</p>
-          </div>
-          <div>
-            <h3>Payments and billing</h3>
-            <p>M-Pesa and Paystack checkouts, subscriptions, and MikroTik hotspot billing for internet providers.</p>
-          </div>
-          <div>
-            <h3>Mobile apps</h3>
-            <p>Native Android apps in Kotlin and Jetpack Compose, ready to share as an APK or publish.</p>
-          </div>
-          <div>
-            <h3>Desktop apps</h3>
-            <p>Fast Windows apps in C++ and Qt or TypeScript, with a proper installer.</p>
-          </div>
-          <div>
-            <h3>AI features</h3>
-            <p>Private, self-hosted AI models and assistants added to your product without sending data to third parties.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section contact" id="contact" aria-labelledby="contact-h">
-      <div class="wrap contact-grid">
-        <div>
-          <h2 id="contact-h">Let's work together</h2>
-          <p class="section-lede">Hiring, need something built, or want to partner? Email is quickest.</p>
-          <p class="email-line">
-            <a class="email" href="mailto:fidgek2@gmail.com">fidgek2@gmail.com</a>
-            <button class="copy-btn" type="button" data-copy="fidgek2@gmail.com">Copy email</button>
-          </p>
-        </div>
-        <ul class="contact-list">
-          <li><span>Phone and WhatsApp</span><a href="https://wa.me/254759878131">+254 759 878 131</a></li>
-          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/fidelis-gekonge-12126b310/">Fidelis Gekonge</a></li>
-          <li><span>X</span><a href="https://x.com/profgekonge1">@profgekonge1</a></li>
-          <li><span>GitHub</span><a href="https://github.com/profgekonge">profgekonge</a></li>
-          <li><span>Based in</span>Kisii, Kenya. Working with clients anywhere.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap foot-row">
-      <p>© 2026 Fidelis Gekonge</p>
-      <button class="coffee-btn" type="button" data-open="coffee">Buy me a coffee</button>
+    <div class="fold" aria-hidden="true">
+      <img class="fold-ink" src="assets/img/logo-ink.webp" width="720" height="455" alt="">
+      <img class="fold-green" src="assets/img/logo-green.webp" width="720" height="455" alt="">
     </div>
-  </footer>
-
-  <dialog id="coffee" class="coffee" aria-labelledby="coffee-h">
-    <form class="coffee-form" method="dialog">
-      <h2 id="coffee-h">Buy me a coffee</h2>
-      <p>Paid securely with Paystack in Kenyan shillings.</p>
-      <label for="coffee-email">Your email</label>
-      <input id="coffee-email" type="email" required autocomplete="email">
-      <label for="coffee-amount">Amount</label>
-      <select id="coffee-amount">
-        <option value="500">Regular, KES 500</option>
-        <option value="1000">Double shot, KES 1,000</option>
-        <option value="1500">Premium blend, KES 1,500</option>
-      </select>
-      <p class="coffee-error" role="alert" hidden></p>
-      <div class="coffee-actions">
-        <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
-        <button class="btn btn-primary" id="coffee-pay" type="submit" value="pay">Pay with Paystack</button>
-      </div>
-    </form>
-  </dialog>
+  </div>
+</section>
+<section class="ribbon" aria-labelledby="live-h">
+  <div class="wrap">
+    <h2 id="live-h">Live right now</h2>
+    <ul class="ticker"><li><a href="https://isp.vumakua.com"><span class="dot" aria-hidden="true"></span><b>Vumakua ISP Billing</b> isp.vumakua.com</a></li><li><a href="https://vumakua.com"><span class="dot" aria-hidden="true"></span><b>Vumakua Assessments</b> vumakua.com</a></li><li><a href="https://shopkit.co.ke"><span class="dot" aria-hidden="true"></span><b>ShopKit</b> shopkit.co.ke</a></li><li><a href="https://labs.vumakua.com"><span class="dot" aria-hidden="true"></span><b>Vumakua Labs</b> labs.vumakua.com</a></li><li><a href="https://spoti.espenenza.com"><span class="dot" aria-hidden="true"></span><b>Spoti MS</b> spoti.espenenza.com</a></li><li><a href="https://offcampus.espenenza.com"><span class="dot" aria-hidden="true"></span><b>OffCampus</b> offcampus.espenenza.com</a></li><li><a href="https://espenenza.com"><span class="dot" aria-hidden="true"></span><b>Espenenza</b> espenenza.com</a></li></ul>
+  </div>
+</section>
+<section class="section" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="work-h">Selected work</h2>
+      <p>Products I run, and systems I built for clients. <a href="work/">All 24 projects</a></p>
+    </div>
+    <article class="slab">
+  <a class="slab-visual" href="work/vumakua-isp/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>isp.vumakua.com</span></div><img src="assets/img/shot-isp.webp" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" loading="lazy" decoding="async"></div></a>
+  <div class="slab-text">
+    <span class="pill pill-live">Live</span>
+    <h3><a href="work/vumakua-isp/">Vumakua ISP Billing</a></h3>
+    <p>Wi-Fi billing for MikroTik internet providers. Customers pay by M-Pesa and the money lands in the provider&#x27;s own Paybill.</p>
+    <p class="stack">Django, PostgreSQL, MikroTik RouterOS API, M-Pesa Daraja</p>
+    <a class="more" href="work/vumakua-isp/">Read the case study<span class="visually-hidden">: Vumakua ISP Billing</span></a>
+  </div>
+</article><article class="slab slab-flip">
+  <a class="slab-visual" href="work/shopkit/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>shopkit.co.ke</span></div><img src="assets/img/shot-shopkit.webp" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" loading="lazy" decoding="async"></div></a>
+  <div class="slab-text">
+    <span class="pill pill-live">Live</span>
+    <h3><a href="work/shopkit/">ShopKit</a></h3>
+    <p>Point of sale and stock control for Kenyan shops, including gas cylinder dealers. Runs on any phone or computer.</p>
+    <p class="stack">Django, PostgreSQL 15, Gunicorn, Docker</p>
+    <a class="more" href="work/shopkit/">Read the case study<span class="visually-hidden">: ShopKit</span></a>
+  </div>
+</article><article class="slab">
+  <a class="slab-visual" href="work/witness-homes/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>not public yet</span></div><img src="assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" loading="lazy" decoding="async"></div></a>
+  <div class="slab-text">
+    <span class="pill pill-soon">Launching soon</span>
+    <h3><a href="work/witness-homes/">Witness Homes Agencies</a></h3>
+    <p>A real-estate site for a Kisii agency: verified houses, land and plots, with viewings booked online.</p>
+    <p class="stack">Django 5.2, Python, JavaScript</p>
+    <a class="more" href="work/witness-homes/">Read the case study<span class="visually-hidden">: Witness Homes Agencies</span></a>
+  </div>
+</article><article class="slab slab-flip">
+  <a class="slab-visual" href="work/school-erp/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>private</span></div><svg class="cover" viewBox="0 0 1200 750" role="img" aria-label="Illustration for School ERP" preserveAspectRatio="xMidYMid slice"><rect class="c-bg" width="1200" height="750"/><rect class="c-panel" x="60" y="60" width="220" height="630" rx="18"/><rect class="c-line" x="92" y="120" width="150" height="16" rx="8"/><rect class="c-line" x="92" y="176" width="127" height="16" rx="8"/><rect class="c-line" x="92" y="232" width="104" height="16" rx="8"/><rect class="c-line" x="92" y="288" width="141" height="16" rx="8"/><rect class="c-line" x="92" y="344" width="118" height="16" rx="8"/><rect class="c-line" x="92" y="400" width="95" height="16" rx="8"/><rect class="c-line" x="92" y="456" width="132" height="16" rx="8"/><rect class="c-line" x="92" y="512" width="109" height="16" rx="8"/><rect class="c-line" x="92" y="568" width="146" height="16" rx="8"/><rect class="c-soft" x="330" y="120" width="170" height="96" rx="14"/><rect class="c-soft" x="520" y="120" width="170" height="96" rx="14"/><rect class="c-soft" x="710" y="120" width="170" height="96" rx="14"/><rect class="c-soft" x="900" y="120" width="170" height="96" rx="14"/><rect class="c-line" x="330" y="250" width="560" height="18" rx="9"/><rect class="c-line" x="338" y="302" width="513" height="18" rx="9"/><rect class="c-line" x="346" y="354" width="466" height="18" rx="9"/><rect class="c-line" x="330" y="406" width="419" height="18" rx="9"/><rect class="c-line" x="338" y="458" width="372" height="18" rx="9"/><rect class="c-line" x="346" y="510" width="545" height="18" rx="9"/><rect class="c-line" x="330" y="562" width="498" height="18" rx="9"/><rect class="c-line" x="338" y="614" width="451" height="18" rx="9"/><g class="c-stamp" transform="rotate(-14 600 380)"><rect x="330" y="300" width="540" height="150" rx="16"/><text x="600" y="368" text-anchor="middle">Confidential</text><text class="c-stamp-sub" x="600" y="414" text-anchor="middle">Client system, shown by scope only</text></g></svg></div></a>
+  <div class="slab-text">
+    <span class="pill pill-private">Private client system</span>
+    <h3><a href="work/school-erp/">School ERP</a></h3>
+    <p>The whole running of a technical training institute in one system, from admission to transcript.</p>
+    <p class="stack">Django, Role-based portals</p>
+    <a class="more" href="work/school-erp/">Read the case study<span class="visually-hidden">: School ERP</span></a>
+  </div>
+</article>
+  </div>
+</section>
+<section class="section section-soft" aria-labelledby="apps-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="apps-h">Free apps</h2>
+      <p>Small tools I made because I needed them. <a href="apps/">Download them</a></p>
+    </div>
+    <ul class="app-shelf"><li><a href="apps/#app-gekongebt"><img class="app-icon" src="assets/img/icon-gekongebt.webp" width="96" height="96" alt="GekongeBT icon" loading="lazy"><b>GekongeBT</b><span>Windows and Android</span></a></li><li><a href="apps/#app-mydm"><img class="app-icon" src="assets/img/icon-mydm.webp" width="96" height="96" alt="MyDM icon" loading="lazy"><b>MyDM</b><span>Windows</span></a></li><li><a href="apps/#app-home-gym"><svg class="app-icon" viewBox="0 0 108 108" width="96" height="96" role="img" aria-label="Home Gym icon"><rect width="108" height="108" rx="24" fill="#E8541E"/><g transform="translate(17 16) scale(0.74)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round"><path d="M24 47 50 24 76 47" stroke-width="8"/><path d="M31 66H69" stroke-width="6"/><path d="M23 58V74M77 58V74" stroke-width="8"/><path d="M30 61V71M70 61V71" stroke-width="5"/></g></svg><b>Home Gym</b><span>Android</span></a></li><li><a href="apps/#app-craft-worship"><svg class="app-icon" viewBox="0 0 64 64" width="96" height="96" role="img" aria-label="Craft Worship icon"><rect width="64" height="64" rx="14" fill="#161827"/><g transform="translate(3 3) scale(0.9)"><path d="M50 12H14a6 6 0 0 0-6 6v22a6 6 0 0 0 6 6h36" fill="none" stroke="#f5a524" stroke-width="4.5" stroke-linecap="round"/><path d="M44 19H18a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h26" fill="none" stroke="#7c8cff" stroke-width="3" stroke-linecap="round"/><rect x="29" y="22" width="3" height="14" rx="1" fill="#fff"/><rect x="25" y="26" width="11" height="3" rx="1" fill="#fff"/><circle cx="51" cy="29" r="3.2" fill="#e5484d"/><path d="M22 54h20" stroke="#f5a524" stroke-width="4.5" stroke-linecap="round"/></g></svg><b>Craft Worship</b><span>Source code</span></a></li></ul>
+  </div>
+</section>
+<section class="section" aria-labelledby="services-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="services-h">What I can build for you</h2>
+      <p>One person from design to deployment, with a company behind him when the job is bigger.</p>
+    </div>
+    <ul class="services"><li><h3>Web platforms</h3><p>Business systems, portals and SaaS in Django and PostgreSQL, deployed with Docker and Nginx, and looked after once they are live.</p></li><li><h3>Payments and billing</h3><p>M-Pesa and Paystack checkouts, subscriptions and invoices, and MikroTik hotspot billing for internet providers.</p></li><li><h3>Android apps</h3><p>Native apps in Kotlin and Jetpack Compose, shared as an APK or published to the store.</p></li><li><h3>Desktop apps</h3><p>Fast Windows apps in C++ and Qt or TypeScript, with a proper installer.</p></li><li><h3>AI features</h3><p>Self-hosted models and assistants added to your product, without sending your data to someone else.</p></li></ul>
+  </div>
+</section>
+</main>
+<section class="cta-band" aria-labelledby="cta-h">
+  <div class="wrap cta-row">
+    <h2 id="cta-h">Have something you want built?</h2>
+    <p>Tell me what it should do. I reply within a day with questions, a rough plan and a price range.</p>
+    <a class="btn btn-light" href="contact/">Send me a brief</a>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="assets/img/logo-sm.webp" width="240" height="152" alt="Fidelis Gekonge's logo" loading="lazy">
+      <p>Fidelis Gekonge, Kisii, Kenya.<br>Founder of Espenenza and Vumakua.</p>
+    </div>
+    <ul class="foot-links" aria-label="Elsewhere">
+      <li><a href="mailto:fidgek2@gmail.com">fidgek2@gmail.com</a></li>
+      <li><a href="https://wa.me/254759878131">WhatsApp +254 759 878 131</a></li>
+      <li><a href="https://www.linkedin.com/in/fidelis-gekonge-12126b310/">LinkedIn</a></li>
+      <li><a href="https://x.com/profgekonge1">X</a></li>
+      <li><a href="https://github.com/profgekonge">GitHub</a></li>
+    </ul>
+    <div class="foot-coffee">
+      <p>Like a free app? You can buy me a coffee through Paystack.</p>
+      <button class="btn btn-ghost" type="button" data-open="coffee">Buy me a coffee</button>
+    </div>
+  </div>
+  <p class="wrap foot-copy">© 2026 Fidelis Gekonge</p>
+</footer>
+<dialog id="coffee" aria-labelledby="coffee-h">
+  <form method="dialog">
+    <h2 id="coffee-h">Buy me a coffee</h2>
+    <p>Paid securely through Paystack in Kenyan shillings. Paystack emails you a receipt.</p>
+    <label for="coffee-amount">Amount</label>
+    <select id="coffee-amount">
+      <option value="100">KES 100</option>
+      <option value="250" selected>KES 250</option>
+      <option value="500">KES 500</option>
+      <option value="1000">KES 1,000</option>
+    </select>
+    <label for="coffee-email">Your email, for the receipt</label>
+    <input id="coffee-email" type="email" autocomplete="email" required>
+    <p class="coffee-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
+      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay with Paystack</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

@@ -1,38 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Successful</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you for the coffee | Fidelis Gekonge</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-    <div class="bg-white p-10 rounded-lg shadow-lg text-center max-w-md mx-auto">
-        <h1 class="text-3xl font-bold text-green-600 mb-6">Payment Successful! 🎉</h1>
-        <p class="text-xl mb-4">Booking Reference No:</p>
-        <p id="reference" class="text-lg font-mono text-blue-600 mb-6"></p>
-        <p class="text-base text-gray-700 mb-4">
-            For any inquiries, please contact us at the number below, or be patient and we will call you shortly.
-        </p>
-        <p class="text-base text-gray-700 mb-2">
-            <a href="tel:0759878131" class="text-blue-600 underline"><i class="fas fa-phone-alt"></i> 0759878131</a>
-        </p>
-        <p class="text-base text-gray-700">
-            <a href="mailto:fidgek2@gmail.com" class="text-blue-600 underline"><i class="fas fa-envelope"></i> fidgek2@gmail.com</a>
-        </p>
-        <button onclick="window.print()" class="mt-6 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700">
-            Print Details
-        </button>
-    </div>
-
-    <script>
-        // Get reference from URL parameters
-        const urlParams = new URLSearchParams(window.location.search);
-        const reference = urlParams.get('reference');
-        
-        // Display reference
-        document.getElementById('reference').textContent = reference;
-    </script>
+<body>
+<main id="main" class="page-head notfound">
+  <div class="wrap">
+    <img src="assets/img/logo-sm.webp" width="240" height="152" alt="Fidelis Gekonge's logo" style="width:88px;margin-bottom:1.5rem">
+    <h1>Thank you for the coffee</h1>
+    <p class="lede">Your payment went through. Paystack has emailed you a receipt.</p>
+    <p>Payment reference: <strong id="reference">not shown</strong></p>
+    <p class="hero-actions"><a class="btn" href="./">Back to the site</a><a class="btn btn-ghost" href="apps/">Get the free apps</a></p>
+  </div>
+</main>
+<script>
+  var ref = new URLSearchParams(window.location.search).get("reference");
+  if (ref) document.getElementById("reference").textContent = ref;
+</script>
 </body>
 </html>

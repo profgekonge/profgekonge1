@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://profgekonge.github.io/profgekonge1/</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/apps/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/about/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/contact/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/vumakua-isp/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/vumakua-assessments/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/shopkit/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/school-erp/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/witness-homes/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/book-and-deliver/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/pharmxchange/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/vumakua-labs/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/spoti/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/offcampus/</loc></url>
+  <url><loc>https://profgekonge.github.io/profgekonge1/work/espenenza/</loc></url>
 </urlset>

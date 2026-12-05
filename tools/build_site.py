@@ -1,0 +1,700 @@
+"""Generate the site's pages from tools/content.py.
+
+Run from the repo root:  python tools/build_site.py
+Then:                    python -m unittest discover tests
+
+All links are relative (the site lives under /profgekonge1/ on GitHub Pages),
+except 404.html, which GitHub serves at any depth and so uses absolute paths.
+"""
+import html
+import json
+import os
+import sys
+from urllib.parse import urlparse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content as c  # noqa: E402
+import set_downloads as sd  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = urlparse(c.SITE).path
+YEAR = 2026
+LOGO = None  # set in build()
+LOGO_SM = None
+
+
+def e(text):
+    return html.escape(str(text), quote=True)
+
+
+def size(name):
+    """Pixel size of an image in assets/img, so every <img> reserves its space."""
+    from PIL import Image
+    with Image.open(os.path.join(ROOT, "assets", "img", name)) as im:
+        return im.size
+
+
+def domain(url):
+    return urlparse(url).netloc
+
+
+# ---------------------------------------------------------------- icons & covers
+
+HOMEGYM_ICON = (
+    '<svg class="app-icon" viewBox="0 0 108 108" width="96" height="96" role="img" aria-label="Home Gym icon">'
+    '<rect width="108" height="108" rx="24" fill="#E8541E"/>'
+    '<g transform="translate(17 16) scale(0.74)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M24 47 50 24 76 47" stroke-width="8"/><path d="M31 66H69" stroke-width="6"/>'
+    '<path d="M23 58V74M77 58V74" stroke-width="8"/><path d="M30 61V71M70 61V71" stroke-width="5"/></g></svg>'
+)
+
+CRAFT_ICON = (
+    '<svg class="app-icon" viewBox="0 0 64 64" width="96" height="96" role="img" aria-label="Craft Worship icon">'
+    '<rect width="64" height="64" rx="14" fill="#161827"/>'
+    '<g transform="translate(3 3) scale(0.9)">'
+    '<path d="M50 12H14a6 6 0 0 0-6 6v22a6 6 0 0 0 6 6h36" fill="none" stroke="#f5a524" stroke-width="4.5" stroke-linecap="round"/>'
+    '<path d="M44 19H18a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h26" fill="none" stroke="#7c8cff" stroke-width="3" stroke-linecap="round"/>'
+    '<rect x="29" y="22" width="3" height="14" rx="1" fill="#fff"/><rect x="25" y="26" width="11" height="3" rx="1" fill="#fff"/>'
+    '<circle cx="51" cy="29" r="3.2" fill="#e5484d"/>'
+    '<path d="M22 54h20" stroke="#f5a524" stroke-width="4.5" stroke-linecap="round"/></g></svg>'
+)
+
+
+def cover_svg(kind, label):
+    """Illustrated covers for work that has no public screenshot. Colours come from CSS."""
+    a = f'class="cover" viewBox="0 0 1200 750" role="img" aria-label="{e(label)}" preserveAspectRatio="xMidYMid slice"'
+    if kind == "confidential":
+        rows = "".join(
+            f'<rect class="c-line" x="{330 + (i % 3) * 8}" y="{250 + i * 52}" width="{560 - (i * 47) % 220}" height="18" rx="9"/>'
+            for i in range(8))
+        cards = "".join(f'<rect class="c-soft" x="{330 + i * 190}" y="120" width="170" height="96" rx="14"/>' for i in range(4))
+        return (f'<svg {a}><rect class="c-bg" width="1200" height="750"/>'
+                '<rect class="c-panel" x="60" y="60" width="220" height="630" rx="18"/>'
+                + "".join(f'<rect class="c-line" x="92" y="{120 + i * 56}" width="{150 - (i * 23) % 60}" height="16" rx="8"/>' for i in range(9))
+                + cards + rows
+                + '<g class="c-stamp" transform="rotate(-14 600 380)"><rect x="330" y="300" width="540" height="150" rx="16"/>'
+                '<text x="600" y="368" text-anchor="middle">Confidential</text>'
+                '<text class="c-stamp-sub" x="600" y="414" text-anchor="middle">Client system, shown by scope only</text></g></svg>')
+    if kind == "map":
+        streets = "".join(f'<path class="c-road" d="M{-50 + i * 170} 0 L{150 + i * 150} 750"/>' for i in range(9))
+        streets += "".join(f'<path class="c-road" d="M0 {60 + i * 130} L1200 {i * 118}"/>' for i in range(7))
+        return (f'<svg {a}><rect class="c-bg" width="1200" height="750"/>{streets}'
+                '<path class="c-route" d="M250 590 C 380 520, 420 420, 560 400 S 820 300, 930 170"/>'
+                '<g class="c-pin"><circle cx="250" cy="590" r="26"/><circle class="c-pin-dot" cx="250" cy="590" r="9"/></g>'
+                '<g class="c-pin c-pin-end"><path d="M930 105c-30 0-52 22-52 50 0 38 52 86 52 86s52-48 52-86c0-28-22-50-52-50z"/>'
+                '<circle class="c-pin-dot" cx="930" cy="153" r="16"/></g>'
+                '<g class="c-parcel" transform="translate(540 360)"><rect width="64" height="56" rx="8"/><path d="M0 18H64M32 0V18"/></g></svg>')
+    if kind == "pitch":
+        return (f'<svg {a}><rect class="c-bg" width="1200" height="750"/>'
+                + "".join(f'<rect class="c-stripe" x="{i * 150}" y="0" width="75" height="750"/>' for i in range(8))
+                + '<g class="c-lines"><rect x="90" y="70" width="1020" height="610"/><path d="M600 70V680"/>'
+                '<circle cx="600" cy="375" r="92"/><rect x="90" y="215" width="160" height="320"/><rect x="950" y="215" width="160" height="320"/>'
+                '<rect x="90" y="300" width="60" height="150"/><rect x="1050" y="300" width="60" height="150"/></g>'
+                + "".join(f'<circle class="c-player{" c-alt" if i % 2 else ""}" cx="{cx}" cy="{cy}" r="16"/>'
+                          for i, (cx, cy) in enumerate([(330, 220), (420, 470), (520, 330), (700, 260), (760, 520), (870, 380), (300, 560), (640, 610)]))
+                + '</svg>')
+    if kind == "rooms":
+        cells = []
+        for r in range(4):
+            for col in range(7):
+                free = (r * 7 + col) % 5 in (1, 3)
+                cells.append(f'<rect class="{"c-free" if free else "c-taken"}" x="{150 + col * 132}" y="{150 + r * 120}" width="112" height="96" rx="12"/>')
+        return (f'<svg {a}><rect class="c-bg" width="1200" height="750"/>'
+                '<path class="c-roof" d="M110 130 600 40 1090 130"/>' + "".join(cells)
+                + '<rect class="c-free" x="150" y="660" width="28" height="28" rx="6"/><text class="c-key" x="192" y="684">Free tonight</text>'
+                '<rect class="c-taken" x="400" y="660" width="28" height="28" rx="6"/><text class="c-key" x="442" y="684">Taken</text></svg>')
+    raise ValueError(kind)
+
+
+def visual(case, root, frame=True, eager=False):
+    """Screenshot in a browser frame, or an illustrated cover."""
+    url = case.get("url")
+    bar = e(domain(url)) if url else ("private" if case.get("confidential") else "not public yet")
+    if case.get("shot"):
+        src, alt = case["shot"]
+        w, h = size(src)
+        body = (f'<img src="{root}assets/img/{src}" width="{w}" height="{h}" alt="{e(alt)}"'
+                f'{"" if eager else " loading=\"lazy\""} decoding="async">')
+    else:
+        kind = "confidential" if case.get("confidential") else case["cover"]
+        body = cover_svg(kind, f"Illustration for {case['name']}")
+    if not frame:
+        return body
+    return (f'<div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i>'
+            f'<span>{bar}</span></div>{body}</div>')
+
+
+def status(key):
+    label, cls = c.STATUS[key]
+    return f'<span class="pill pill-{cls}">{e(label)}</span>'
+
+
+def dl_button(key, platform):
+    # set_downloads.apply_downloads turns this into a real link once downloads.json has one
+    return (f'<a class="btn dl" data-dl="{key}" data-label="Download for {platform}" '
+            f'aria-disabled="true">{platform} coming soon</a>')
+
+
+# ---------------------------------------------------------------- page shell
+
+NAV = [("work/", "Work"), ("apps/", "Apps"), ("about/", "About"), ("contact/", "Contact")]
+
+
+def head(*, title, desc, path, root, jsonld, noindex=False):
+    assert 120 <= len(desc) <= 160, (len(desc), desc)
+    url = c.SITE + path
+    img = c.SITE + "assets/img/og-card.png"
+    robots = '<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'
+    return f"""<!DOCTYPE html>
+<html lang="en" data-root="{root}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+{robots}
+<meta name="author" content="Fidelis Gekonge">
+<meta name="theme-color" content="#F3F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1A1B" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fidelis Gekonge">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fidelis Gekonge's logo with the words Founder and full-stack developer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@profgekonge1">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">
+<link rel="icon" href="{root}assets/img/favicon.ico" sizes="48x48">
+<link rel="icon" href="{root}assets/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="{root}assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="{root}assets/css/site.css">
+<script>try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
+<script src="{root}assets/js/site.js" defer></script>
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": jsonld}, ensure_ascii=False)}</script>
+</head>
+<body>
+"""
+
+
+def header(root, current=None):
+    home = root or "./"
+    links = []
+    for href, label in NAV:
+        cur = ' aria-current="page"' if label == current else ""
+        links.append(f'<li><a href="{root}{href}"{cur}>{label}</a></li>')
+    return f"""<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{home}" aria-label="Fidelis Gekonge, home">
+      <img src="{root}assets/img/logo-sm.webp" width="{LOGO_SM[0]}" height="{LOGO_SM[1]}" alt="">
+      <span>Fidelis Gekonge</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <ul>{"".join(links)}</ul>
+      <button class="theme-btn" type="button" aria-label="Switch between light and dark theme">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+"""
+
+
+def footer(root, cta=True):
+    band = ""
+    if cta:
+        band = f"""<section class="cta-band" aria-labelledby="cta-h">
+  <div class="wrap cta-row">
+    <h2 id="cta-h">Have something you want built?</h2>
+    <p>Tell me what it should do. I reply within a day with questions, a rough plan and a price range.</p>
+    <a class="btn btn-light" href="{root}contact/">Send me a brief</a>
+  </div>
+</section>
+"""
+    return f"""</main>
+{band}<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="{root}assets/img/logo-sm.webp" width="{LOGO_SM[0]}" height="{LOGO_SM[1]}" alt="Fidelis Gekonge's logo" loading="lazy">
+      <p>Fidelis Gekonge, Kisii, Kenya.<br>Founder of Espenenza and Vumakua.</p>
+    </div>
+    <ul class="foot-links" aria-label="Elsewhere">
+      <li><a href="mailto:{c.EMAIL}">{c.EMAIL}</a></li>
+      <li><a href="https://wa.me/{c.WHATSAPP}">WhatsApp {c.PHONE}</a></li>
+      <li><a href="{c.LINKEDIN}">LinkedIn</a></li>
+      <li><a href="{c.X}">X</a></li>
+      <li><a href="{c.GITHUB}">GitHub</a></li>
+    </ul>
+    <div class="foot-coffee">
+      <p>Like a free app? You can buy me a coffee through Paystack.</p>
+      <button class="btn btn-ghost" type="button" data-open="coffee">Buy me a coffee</button>
+    </div>
+  </div>
+  <p class="wrap foot-copy">© {YEAR} Fidelis Gekonge</p>
+</footer>
+<dialog id="coffee" aria-labelledby="coffee-h">
+  <form method="dialog">
+    <h2 id="coffee-h">Buy me a coffee</h2>
+    <p>Paid securely through Paystack in Kenyan shillings. Paystack emails you a receipt.</p>
+    <label for="coffee-amount">Amount</label>
+    <select id="coffee-amount">
+      <option value="100">KES 100</option>
+      <option value="250" selected>KES 250</option>
+      <option value="500">KES 500</option>
+      <option value="1000">KES 1,000</option>
+    </select>
+    <label for="coffee-email">Your email, for the receipt</label>
+    <input id="coffee-email" type="email" autocomplete="email" required>
+    <p class="coffee-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
+      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay with Paystack</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
+"""
+
+
+def person(root_url=c.SITE):
+    return {
+        "@type": "Person", "@id": c.SITE + "#me", "name": "Fidelis Gekonge", "alternateName": "Prof. Gekonge",
+        "url": c.SITE, "image": c.SITE + "assets/img/logo.png", "email": "mailto:" + c.EMAIL,
+        "jobTitle": "Founder and full-stack developer",
+        "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"},
+        "sameAs": [c.GITHUB, c.LINKEDIN, c.X],
+        "worksFor": [{"@type": "Organization", "name": "Espenenza", "url": "https://espenenza.com"},
+                     {"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"}],
+        "knowsAbout": ["Django", "PostgreSQL", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "M-Pesa Daraja", "MikroTik"],
+    }
+
+
+def crumbs(*items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": c.SITE + p} for i, (n, p) in enumerate(items)]}
+
+
+def webpage(path, name):
+    return {"@type": "WebPage", "@id": c.SITE + path, "url": c.SITE + path, "name": name,
+            "isPartOf": {"@id": c.SITE + "#site"}, "about": {"@id": c.SITE + "#me"}}
+
+
+# ---------------------------------------------------------------- pages
+
+FEATURED = ["vumakua-isp", "shopkit", "witness-homes", "school-erp"]
+
+
+def case_by(slug):
+    return next(x for x in c.CASES if x["slug"] == slug)
+
+
+def page_home():
+    root = ""
+    live = [x for x in c.CASES if x["status"] == "live"]
+    ticker = "".join(
+        f'<li><a href="{x["url"]}"><span class="dot" aria-hidden="true"></span><b>{e(x["name"])}</b> {e(domain(x["url"]))}</a></li>'
+        for x in live)
+    slabs = []
+    for i, slug in enumerate(FEATURED):
+        x = case_by(slug)
+        slabs.append(f"""<article class="slab{' slab-flip' if i % 2 else ''}">
+  <a class="slab-visual" href="work/{slug}/" tabindex="-1" aria-hidden="true">{visual(x, root)}</a>
+  <div class="slab-text">
+    {status(x['status'])}
+    <h3><a href="work/{slug}/">{e(x['name'])}</a></h3>
+    <p>{e(x['line'])}</p>
+    <p class="stack">{e(', '.join(x['stack'][:4]))}</p>
+    <a class="more" href="work/{slug}/">Read the case study<span class="visually-hidden">: {e(x['name'])}</span></a>
+  </div>
+</article>""")
+    apps = []
+    for a in c.APPS:
+        icon = (f'<img class="app-icon" src="assets/img/{a["icon"]}" width="96" height="96" alt="{e(a["name"])} icon" loading="lazy">'
+                if a["icon"] else (HOMEGYM_ICON if a["slug"] == "home-gym" else CRAFT_ICON))
+        apps.append(f'<li><a href="apps/#app-{a["slug"]}">{icon}<b>{e(a["name"])}</b><span>{e(" and ".join(p for _, p in a["downloads"]) or "Source code")}</span></a></li>')
+    services = "".join(f"<li><h3>{e(t)}</h3><p>{e(d)}</p></li>" for t, d in c.SERVICES)
+    desc = ("Fidelis Gekonge (Prof. Gekonge), founder of Espenenza and Vumakua. Full-stack developer in Kenya "
+            "building web platforms, Android and Windows apps.")
+    jsonld = [person(), {"@type": "WebSite", "@id": c.SITE + "#site", "url": c.SITE, "name": "Fidelis Gekonge",
+                         "publisher": {"@id": c.SITE + "#me"}}]
+    out = head(title="Fidelis Gekonge (Prof. Gekonge) · Founder & Full-Stack Developer, Kenya",
+               desc=desc, path="", root=root, jsonld=jsonld)
+    out += header(root)
+    out += f"""<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="hello">Fidelis Gekonge, also known as Prof. Gekonge</p>
+      <h1 id="hero-h">I build the software Kenyan businesses run on.</h1>
+      <p class="lede">I founded Espenenza and Vumakua. I design, build and run web platforms, payment systems, Android apps and Windows apps, from the first sketch to the server they live on.</p>
+      <div class="hero-actions">
+        <a class="btn" href="work/">See my work</a>
+        <a class="btn btn-ghost" href="contact/">Start a project</a>
+      </div>
+      <p class="open">Open to freelance projects and full-time roles.</p>
+    </div>
+    <div class="fold" aria-hidden="true">
+      <img class="fold-ink" src="assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+      <img class="fold-green" src="assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+    </div>
+  </div>
+</section>
+<section class="ribbon" aria-labelledby="live-h">
+  <div class="wrap">
+    <h2 id="live-h">Live right now</h2>
+    <ul class="ticker">{ticker}</ul>
+  </div>
+</section>
+<section class="section" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="work-h">Selected work</h2>
+      <p>Products I run, and systems I built for clients. <a href="work/">All {len(c.CASES) + len(c.MORE)} projects</a></p>
+    </div>
+    {"".join(slabs)}
+  </div>
+</section>
+<section class="section section-soft" aria-labelledby="apps-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="apps-h">Free apps</h2>
+      <p>Small tools I made because I needed them. <a href="apps/">Download them</a></p>
+    </div>
+    <ul class="app-shelf">{"".join(apps)}</ul>
+  </div>
+</section>
+<section class="section" aria-labelledby="services-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="services-h">What I can build for you</h2>
+      <p>One person from design to deployment, with a company behind him when the job is bigger.</p>
+    </div>
+    <ul class="services">{services}</ul>
+  </div>
+</section>
+"""
+    out += footer(root)
+    return "index.html", out
+
+
+def page_work():
+    root = "../"
+    rows = []
+    for x in c.CASES:
+        thumb = visual(x, root, frame=False)
+        rows.append(f"""<li class="row" data-groups="{' '.join(x['groups'])}">
+  <a href="{x['slug']}/">
+    <span class="row-thumb">{thumb}</span>
+    <span class="row-body"><b>{e(x['name'])}</b><span>{e(x['line'])}</span></span>
+    <span class="row-meta">{status(x['status'])}<span class="year">{x['year']}</span></span>
+  </a>
+</li>""")
+    for a in c.APPS:
+        icon = (f'<img src="{root}assets/img/{a["icon"]}" width="96" height="96" alt="" loading="lazy">'
+                if a["icon"] else (HOMEGYM_ICON if a["slug"] == "home-gym" else CRAFT_ICON).replace('role="img"', 'aria-hidden="true"'))
+        rows.append(f"""<li class="row row-app" data-groups="app">
+  <a href="{root}apps/#app-{a['slug']}">
+    <span class="row-thumb row-icon">{icon}</span>
+    <span class="row-body"><b>{e(a['name'])}</b><span>{e(a['line'].split('. ')[0].rstrip('.'))}.</span></span>
+    <span class="row-meta">{status(a['status'])}<span class="year">2026</span></span>
+  </a>
+</li>""")
+    chips = '<button type="button" data-filter="all" aria-pressed="true">Everything</button>' + "".join(
+        f'<button type="button" data-filter="{g}" aria-pressed="false">{e(label)}</button>' for g, label in c.GROUPS)
+    more = "".join(f'<li><b>{e(n)}</b><span>{e(d)}</span><span class="stack">{e(s)}</span></li>' for n, d, s, _y in c.MORE)
+    desc = ("Projects by Fidelis Gekonge: ISP billing, online exams, point of sale, a school ERP, real-estate and delivery "
+            "apps, plus free Windows and Android apps.")
+    jsonld = [webpage("work/", "Work"), crumbs(("Home", ""), ("Work", "work/")),
+              {"@type": "ItemList", "itemListElement": [
+                  {"@type": "ListItem", "position": i + 1, "url": f"{c.SITE}work/{x['slug']}/", "name": x["name"]}
+                  for i, x in enumerate(c.CASES)]}]
+    out = head(title="Work: platforms, client systems and apps | Fidelis Gekonge", desc=desc,
+               path="work/", root=root, jsonld=jsonld)
+    out += header(root, "Work")
+    out += f"""<section class="page-head">
+  <div class="wrap">
+    <h1>Work</h1>
+    <p class="lede">Products I run, systems I built for clients, and apps anyone can download. Pick one to see the problem, what I built and how.</p>
+  </div>
+</section>
+<section class="section section-tight" aria-label="Projects">
+  <div class="wrap">
+    <div class="chips" role="group" aria-label="Show">{chips}</div>
+    <p class="filter-count" aria-live="polite"></p>
+    <ul class="rows">{"".join(rows)}</ul>
+  </div>
+</section>
+<section class="section section-soft" aria-labelledby="more-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="more-h">More I have built</h2>
+      <p>Smaller products, tools and experiments. Most are private; ask me about any of them.</p>
+    </div>
+    <ul class="index">{more}</ul>
+  </div>
+</section>
+"""
+    out += footer(root)
+    return "work/index.html", out
+
+
+def page_case(i):
+    x = c.CASES[i]
+    prev_c, next_c = c.CASES[i - 1], c.CASES[(i + 1) % len(c.CASES)]
+    root = "../../"
+    facts = [("Status", status(x["status"])), ("Year", str(x["year"])), ("Role", e(x["role"])),
+             ("Built with", "<ul>" + "".join(f"<li>{e(t)}</li>" for t in x["stack"]) + "</ul>")]
+    if x["url"]:
+        facts.append(("Visit", f'<a class="case-link" href="{x["url"]}">{e(domain(x["url"]))}</a>'))
+    elif x.get("confidential"):
+        facts.append(("Screens", "Confidential. The client's name and data stay private."))
+    facts_html = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
+    built = "".join(f"<li>{e(b)}</li>" for b in x["built"])
+    extra = ""
+    if x.get("shot2"):
+        src, alt = x["shot2"]
+        extra = (f'<figure class="case-second"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i>'
+                 f'<span>not public yet</span></div><img src="{root}assets/img/{src}" width="{size(src)[0]}" height="{size(src)[1]}" alt="{e(alt)}" '
+                 f'loading="lazy" decoding="async"></div></figure>')
+    note = f'<figcaption>{e(x["shot_note"])}</figcaption>' if x.get("shot_note") else ""
+    if x.get("confidential"):
+        note = "<figcaption>Confidential client work. I describe the scope, not the screens.</figcaption>"
+    path = f"work/{x['slug']}/"
+    jsonld = [webpage(path, x["name"]), crumbs(("Home", ""), ("Work", "work/"), (x["name"], path)),
+              {"@type": "CreativeWork", "name": x["name"], "description": x["desc"], "dateCreated": str(x["year"]),
+               "creator": {"@id": c.SITE + "#me"}, **({"url": x["url"]} if x["url"] else {})}]
+    out = head(title=f"{x['name']}: case study | Fidelis Gekonge", desc=x["desc"], path=path, root=root, jsonld=jsonld)
+    out += header(root, None)
+    out += f"""<article class="case">
+  <header class="page-head case-head">
+    <div class="wrap">
+      <p class="crumb"><a href="../">Work</a></p>
+      <h1>{e(x['name'])}</h1>
+      <p class="lede">{e(x['line'])}</p>
+    </div>
+  </header>
+  <div class="wrap case-grid">
+    <figure class="case-visual">{visual(x, root, eager=True)}{note}</figure>
+    <dl class="facts">{facts_html}</dl>
+    <div class="case-body">
+      <h2>The problem</h2>
+      <p>{e(x['problem'])}</p>
+      <h2>What I built</h2>
+      <ul class="built">{built}</ul>
+    </div>
+    {extra}
+  </div>
+  <nav class="wrap pager" aria-label="More case studies">
+    <a rel="prev" href="../{prev_c['slug']}/"><span>Previous</span>{e(prev_c['name'])}</a>
+    <a rel="next" href="../{next_c['slug']}/"><span>Next</span>{e(next_c['name'])}</a>
+  </nav>
+</article>
+"""
+    out += footer(root)
+    return f"work/{x['slug']}/index.html", out
+
+
+def page_apps():
+    root = "../"
+    blocks, ld = [], []
+    for a in c.APPS:
+        icon = (f'<img class="app-icon" src="{root}assets/img/{a["icon"]}" width="96" height="96" alt="{e(a["name"])} icon">'
+                if a["icon"] else (HOMEGYM_ICON if a["slug"] == "home-gym" else CRAFT_ICON))
+        buttons = "".join(dl_button(k, p) for k, p in a["downloads"])
+        if a["source"]:
+            buttons += f'<a class="btn btn-ghost" href="{a["source"]}">Source on GitHub</a>'
+        steps = ("<ol class=\"steps\">" + "".join(f"<li>{e(s)}</li>" for s in a["steps"]) + "</ol>") if a["steps"] else ""
+        shots = "".join(
+            f'<img src="{root}assets/img/{s}" width="{w}" height="{h}" alt="{e(alt)}" loading="lazy" decoding="async">'
+            for s, w, h, alt in a["shots"])
+        note = f'<p class="note">{e(a["note"])}</p>' if a["note"] else ""
+        blocks.append(f"""<article class="app" id="app-{a['slug']}" aria-labelledby="h-{a['slug']}">
+  <div class="app-head">{icon}<div><h2 id="h-{a['slug']}">{e(a['name'])}</h2>{status(a['status'])}</div></div>
+  <div class="app-main">
+    <p>{e(a['line'])}</p>
+    <p class="stack">{e(', '.join(a['stack']))}</p>
+    <div class="dl-row">{buttons}</div>
+    {note}
+    {steps}
+  </div>
+  {f'<div class="app-shots">{shots}</div>' if shots else ''}
+</article>""")
+        os_name = ", ".join(p for _, p in a["downloads"]) or "Windows"
+        ld.append({"@type": "SoftwareApplication", "name": a["name"], "operatingSystem": os_name,
+                   "applicationCategory": "UtilitiesApplication" if a["slug"] != "home-gym" else "HealthApplication",
+                   "description": a["line"], "author": {"@id": c.SITE + "#me"},
+                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KES"},
+                   "url": f"{c.SITE}apps/#app-{a['slug']}"})
+    desc = ("Download free apps by Fidelis Gekonge: GekongeBT file sharing, the MyDM download manager, Home Gym "
+            "workouts and Craft Worship for churches.")
+    out = head(title="Free apps for Windows and Android | Fidelis Gekonge", desc=desc, path="apps/", root=root,
+               jsonld=[webpage("apps/", "Apps"), crumbs(("Home", ""), ("Apps", "apps/"))] + ld)
+    out += header(root, "Apps")
+    out += f"""<section class="page-head">
+  <div class="wrap">
+    <h1>Apps</h1>
+    <p class="lede">Free to install. Windows apps come as an installer and Android apps as an APK. Buttons marked "coming soon" go live as each build is uploaded.</p>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap apps">{"".join(blocks)}</div>
+</section>
+"""
+    out += footer(root)
+    return "apps/index.html", out
+
+
+def page_about():
+    root = "../"
+    steps = "".join(f'<li><span class="when">{e(w)}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in c.TIMELINE)
+    desc = ("About Fidelis Gekonge, also called Prof. Gekonge: founder of Espenenza and Vumakua in Kisii, Kenya, and how "
+            "his products and client work grew from 2024.")
+    out = head(title="About Fidelis Gekonge, founder of Espenenza and Vumakua", desc=desc, path="about/", root=root,
+               jsonld=[{"@type": "ProfilePage", "@id": c.SITE + "about/", "url": c.SITE + "about/",
+                        "mainEntity": person()}, crumbs(("Home", ""), ("About", "about/"))])
+    out += header(root, "About")
+    out += f"""<section class="page-head">
+  <div class="wrap about-head">
+    <div>
+      <h1>About me</h1>
+      <p class="lede">I'm Fidelis Gekonge. People call me Prof. Gekonge. I build software for businesses in Kenya and run two companies that do the same.</p>
+    </div>
+    <div class="fold fold-static about-mark" role="img" aria-label="My logo: a green and black ribbon folded into an S">
+      <img class="fold-ink" src="{root}assets/img/logo-ink.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+      <img class="fold-green" src="{root}assets/img/logo-green.webp" width="{LOGO[0]}" height="{LOGO[1]}" alt="">
+    </div>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap"><div class="prose">
+    <p><a href="https://espenenza.com">Espenenza</a> is my software company. We build websites, business systems and Android apps for clients. <a href="https://vumakua.com">Vumakua</a> is where I build my own products: online assessments, ISP billing, physics labs and private AI.</p>
+    <p>I work across the whole stack. Most of my systems run on Django and PostgreSQL in Docker behind Nginx, take payments through M-Pesa and Paystack, and come with Android apps in Kotlin or Windows apps in C++ and Qt. I deploy and look after what I build.</p>
+    <p>I am open to freelance projects, partnerships and full-time roles where I can own a product from the first sketch to the server.</p>
+  </div></div>
+</section>
+<section class="section section-soft" aria-labelledby="time-h">
+  <div class="wrap">
+    <div class="section-head"><h2 id="time-h">How it grew</h2><p>Dated from when each project started.</p></div>
+    <ol class="timeline">{steps}</ol>
+  </div>
+</section>
+"""
+    out += footer(root)
+    return "about/index.html", out
+
+
+NEEDS = ["Website", "Web platform or SaaS", "Android app", "Windows app", "M-Pesa or Paystack payments",
+         "ISP hotspot billing", "Something else"]
+WHEN = ["As soon as possible", "Within a month", "In one to three months", "Just exploring"]
+BUDGET = ["Not sure yet", "Under KES 50,000", "KES 50,000 to 150,000", "KES 150,000 to 500,000", "Above KES 500,000"]
+
+
+def page_contact():
+    root = "../"
+    needs = "".join(f'<label class="tick"><input type="checkbox" name="need" value="{e(n)}"><span>{e(n)}</span></label>' for n in NEEDS)
+    when = "".join(f"<option>{e(w)}</option>" for w in WHEN)
+    budget = "".join(f"<option>{e(b)}</option>" for b in BUDGET)
+    desc = ("Hire Fidelis Gekonge or start a project: build a short brief and send it by email or WhatsApp. "
+            "Websites, web platforms, payments and apps.")
+    out = head(title="Hire Fidelis Gekonge or start a project", desc=desc, path="contact/", root=root,
+               jsonld=[{"@type": "ContactPage", "@id": c.SITE + "contact/", "url": c.SITE + "contact/",
+                        "about": {"@id": c.SITE + "#me"}}, crumbs(("Home", ""), ("Contact", "contact/"))])
+    out += header(root, "Contact")
+    out += f"""<section class="page-head">
+  <div class="wrap">
+    <h1>Start a project</h1>
+    <p class="lede">Answer a few questions and send them by email or WhatsApp. Hiring for a role instead? Email me and I will send my CV.</p>
+  </div>
+</section>
+<section class="section section-tight">
+  <div class="wrap contact-grid">
+    <form id="brief" class="brief" novalidate>
+      <fieldset>
+        <legend>What do you need?</legend>
+        <div class="ticks">{needs}</div>
+      </fieldset>
+      <div class="two">
+        <div><label for="b-when">When do you need it?</label><select id="b-when" name="when">{when}</select></div>
+        <div><label for="b-budget">Budget</label><select id="b-budget" name="budget">{budget}</select></div>
+      </div>
+      <label for="b-about">Tell me about it</label>
+      <textarea id="b-about" name="about" rows="5" placeholder="Who is it for, and what should it let them do?"></textarea>
+      <label for="b-name">Your name</label>
+      <input id="b-name" name="name" autocomplete="name">
+      <div class="brief-preview" aria-live="polite"><h2>Your brief</h2><pre id="brief-text"></pre></div>
+      <div class="brief-send">
+        <a class="btn" data-send="email" href="mailto:{c.EMAIL}">Send by email</a>
+        <a class="btn btn-ghost" data-send="whatsapp" href="https://wa.me/{c.WHATSAPP}">Send on WhatsApp</a>
+      </div>
+    </form>
+    <aside class="direct" aria-labelledby="direct-h">
+      <h2 id="direct-h">Or reach me directly</h2>
+      <dl>
+        <div><dt>Email</dt><dd><a href="mailto:{c.EMAIL}">{c.EMAIL}</a> <button class="copy-btn" type="button" data-copy="{c.EMAIL}">Copy email</button></dd></div>
+        <div><dt>Phone and WhatsApp</dt><dd><a href="tel:+{c.WHATSAPP}">{c.PHONE}</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href="{c.LINKEDIN}">Fidelis Gekonge</a></dd></div>
+        <div><dt>X</dt><dd><a href="{c.X}">@profgekonge1</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href="{c.GITHUB}">profgekonge</a></dd></div>
+        <div><dt>Based in</dt><dd>Kisii, Kenya. Working with clients anywhere.</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+"""
+    out += footer(root, cta=False)
+    return "contact/index.html", out
+
+
+def page_404():
+    root = BASE
+    desc = "This page does not exist on the portfolio of Fidelis Gekonge. Go back to the home page to see his work, apps and how to get in touch."
+    out = head(title="Page not found | Fidelis Gekonge", desc=desc, path="404.html", root=root, jsonld=[], noindex=True)
+    out += header(root)
+    out += f"""<section class="page-head notfound">
+  <div class="wrap">
+    <h1>This page folded away</h1>
+    <p class="lede">The link may be old or mistyped. Everything is still reachable from here:</p>
+    <p class="hero-actions"><a class="btn" href="{root}">Home</a><a class="btn btn-ghost" href="{root}work/">Work</a><a class="btn btn-ghost" href="{root}apps/">Apps</a></p>
+  </div>
+</section>
+"""
+    out += footer(root, cta=False)
+    return "404.html", out
+
+
+def sitemap(paths):
+    urls = "".join(f"  <url><loc>{c.SITE}{p}</loc></url>\n" for p in paths)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
+
+
+def build():
+    global LOGO, LOGO_SM
+    LOGO, LOGO_SM = size("logo.webp"), size("logo-sm.webp")
+    with open(os.path.join(ROOT, "tools", "downloads.json"), encoding="utf-8") as f:
+        links = json.load(f)
+    pages = [page_home(), page_work(), page_apps(), page_about(), page_contact(), page_404()]
+    pages += [page_case(i) for i in range(len(c.CASES))]
+    for rel, text in pages:
+        path = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(sd.apply_downloads(text, links))
+    listed = [rel[:-len("index.html")] for rel, _ in pages if rel != "404.html"]
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(sitemap(listed))
+    print(f"built {len(pages)} pages")
+
+
+if __name__ == "__main__":
+    build()

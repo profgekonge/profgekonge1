@@ -15,7 +15,7 @@ import set_downloads as sd  # noqa: E402
 
 SITE = "https://profgekonge.github.io/profgekonge1/"
 IMG = os.path.join(ROOT, "assets", "img")
-PENDING = '<a class="btn dl" data-dl="mydm-windows" data-label="Download for Windows" aria-disabled="true">Coming soon</a>'
+PENDING = '<a class="btn dl" data-dl="mydm-windows" data-label="Download for Windows" aria-disabled="true">Windows coming soon</a>'
 
 
 def read(name):
@@ -96,7 +96,7 @@ class DriveLinkTests(unittest.TestCase):
         out = sd.apply_downloads(PENDING, {"mydm-windows": ""})
         self.assertIn('aria-disabled="true"', out)
         self.assertNotIn("href=", out)
-        self.assertIn(">Coming soon</a>", out)
+        self.assertIn(">Windows coming soon</a>", out)
 
     def test_apply_is_idempotent_and_reversible(self):
         link = {"mydm-windows": "https://drive.google.com/open?id=Q"}

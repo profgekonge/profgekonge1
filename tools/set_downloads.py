@@ -5,8 +5,8 @@
 3. Commit and push.
 
 Download buttons look like
-  <a class="btn dl" data-dl="KEY" data-label="Download for Windows" aria-disabled="true">Coming soon</a>
-An empty link keeps the button as "Coming soon"; a link turns it into a real download.
+  <a class="btn dl" data-dl="KEY" data-label="Download for Windows" aria-disabled="true">Windows coming soon</a>
+An empty link keeps the button as "<Platform> coming soon"; a link turns it into a real download.
 """
 import html
 import json
@@ -56,7 +56,8 @@ def apply_downloads(page: str, links: dict) -> str:
         head = f'<a class="{attrs.get("class", "btn dl")}" data-dl="{key}" data-label="{label}"'
         if url:
             return f'{head} href="{html.escape(url)}">{label}</a>'
-        return f'{head} aria-disabled="true">Coming soon</a>'
+        platform = label.replace("Download for ", "", 1)
+        return f'{head} aria-disabled="true">{platform} coming soon</a>'
 
     return _TAG.sub(repl, page)
 

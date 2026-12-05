@@ -15,6 +15,8 @@
   --accent: #0660F5;
   --accent-ink: #FFFFFF;
   --soft: #E8EEFC;
+  --focus: #0836CC;
+  --danger: #C5221F;
 
   --hero-bg: var(--navy);
   --hero-fg: #EEF3FF;
@@ -36,6 +38,8 @@
     --accent: #20EA86;
     --accent-ink: #021568;
     --soft: #071140;
+    --focus: #0AB4E3;
+    --danger: #FF8A80;
     --hero-bg: #020829;
     color-scheme: dark;
   }
@@ -50,6 +54,8 @@
   --accent: #20EA86;
   --accent-ink: #021568;
   --soft: #071140;
+  --focus: #0AB4E3;
+  --danger: #FF8A80;
   --hero-bg: #020829;
   color-scheme: dark;
 }
@@ -75,7 +81,9 @@ h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); max-width: 22ch; }
 h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 p { margin: 0; }
 
-:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+/* Navy areas keep the bright ring in every theme */
+.top, .hero, .section-ink { --focus: #0AB4E3; }
 
 .wrap { width: min(100% - 32px, var(--wrap)); margin-inline: auto; }
 
@@ -263,7 +271,7 @@ p { margin: 0; }
   font: inherit; color: var(--fg); background: var(--bg);
   border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
 }
-.coffee-error { color: #D93025; font-size: 0.9rem; }
+.coffee-error { color: var(--danger); font-size: 0.9rem; }
 .coffee-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
 
 /* Responsive */

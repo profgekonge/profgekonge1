@@ -81,9 +81,12 @@
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
   });
 
+  dialog.querySelector("[data-close]").addEventListener("click", function () {
+    dialog.close();
+  });
+
   form.addEventListener("submit", function (e) {
-    if (!e.submitter || e.submitter.value !== "pay") return; // Cancel just closes the dialog
-    e.preventDefault();
+    e.preventDefault(); // Cancel is type="button", so every submit (button or Enter) means pay
     var email = document.getElementById("coffee-email").value.trim();
     var amount = parseInt(document.getElementById("coffee-amount").value, 10);
     if (!email) return showError("Enter your email so Paystack can send your receipt.");

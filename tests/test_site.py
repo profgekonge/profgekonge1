@@ -229,5 +229,62 @@ class AssetTests(unittest.TestCase):
             self.assertIn(needle, js)
 
 
+def _lum(hex_color):
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hex_color.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def contrast(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def tokens(block):
+    return dict(re.findall(r"(--[\w-]+):\s*(#[0-9A-Fa-f]{6})", block))
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Regression tests for the final review's Important findings."""
+
+    @classmethod
+    def setUpClass(cls):
+        css = read("assets/css/site.css")
+        cls.css = css
+        start = css.index(":root {")
+        cls.light = tokens(css[start:css.index("}", start)])
+        dstart = css.index(':root[data-theme="dark"] {')
+        cls.dark = {**cls.light, **tokens(css[dstart:css.index("}", dstart)])}
+
+    def test_enter_in_coffee_form_pays_not_cancels(self):
+        p = Page(read("index.html"))
+        form_buttons = [a for t, a in p.tags if t == "button" and a.get("value") in ("cancel", "pay")]
+        cancel = [b for b in form_buttons if b["value"] == "cancel"][0]
+        self.assertEqual(cancel.get("type"), "button")  # not a submit button, so Enter can't trigger it
+        js = read("assets/js/site.js")
+        self.assertNotIn("e.submitter", js)  # every submit means pay (also works on older Safari)
+        self.assertIn('data-close', js)
+
+    def test_focus_ring_visible_in_both_themes(self):
+        self.assertIn("outline: 3px solid var(--focus)", self.css)
+        self.assertGreaterEqual(contrast(self.light["--focus"], self.light["--bg"]), 3)
+        self.assertGreaterEqual(contrast(self.light["--focus"], "#FFFFFF"), 3)
+        self.assertGreaterEqual(contrast(self.dark["--focus"], self.dark["--bg"]), 3)
+        self.assertGreaterEqual(contrast(self.dark["--focus"], self.dark["--surface"]), 3)
+
+    def test_dialog_error_readable_in_both_themes(self):
+        self.assertIn("color: var(--danger)", self.css)
+        self.assertGreaterEqual(contrast(self.light["--danger"], self.light["--surface"]), 4.5)
+        self.assertGreaterEqual(contrast(self.dark["--danger"], self.dark["--surface"]), 4.5)
+
+    def test_no_build_junk_tracked(self):
+        import subprocess
+        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout
+        self.assertNotIn("__pycache__", tracked)
+        self.assertIn("__pycache__/", read(".gitignore"))
+
+
 if __name__ == "__main__":
     unittest.main()

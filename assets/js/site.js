@@ -7,9 +7,10 @@
 
   // Central loader: lift it once the page and its images are in, but keep it up long
   // enough to read as a moment rather than a flicker. CSS removes it after 3.5s regardless.
+  // Long enough for the logo's halves to fold in once; CSS still clears it after 3.5s.
   var started = Date.now();
   var lift = function () {
-    setTimeout(function () { doc.classList.add("is-loaded"); }, Math.max(0, 700 - (Date.now() - started)));
+    setTimeout(function () { doc.classList.add("is-loaded"); }, Math.max(0, 1200 - (Date.now() - started)));
   };
   if (document.readyState === "complete") lift(); else window.addEventListener("load", lift);
 
@@ -39,6 +40,24 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && nav.classList.contains("open")) { menuBtn.click(); menuBtn.focus(); }
+    });
+  }
+
+  // Floating WhatsApp: a small card with a chat button, a call link and email
+  var waBtn = document.querySelector(".wa-fab");
+  var waPanel = document.getElementById("wa-panel");
+  if (waBtn && waPanel) {
+    var setWa = function (open) {
+      waPanel.hidden = !open;
+      waBtn.setAttribute("aria-expanded", String(open));
+      if (open) waPanel.querySelector(".wa-start").focus();
+    };
+    waBtn.addEventListener("click", function () { setWa(waPanel.hidden); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !waPanel.hidden) { setWa(false); waBtn.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (!waPanel.hidden && !e.target.closest(".wa-float")) setWa(false);
     });
   }
 
@@ -156,6 +175,33 @@
       return lines.join("\n").trim();
     };
     var update = function () { preview.textContent = compose(); };
+    // One step at a time when JavaScript runs; without it all three steps stay on the page.
+    var steps = brief.querySelectorAll(".step");
+    var marks = brief.querySelectorAll(".brief-progress li");
+    brief.classList.add("is-wizard");
+    var goTo = function (n, focus) {
+      steps.forEach(function (step) { step.hidden = step.getAttribute("data-step") !== String(n); });
+      marks.forEach(function (li) {
+        var k = Number(li.getAttribute("data-for"));
+        if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+        li.classList.toggle("is-done", k < n);
+      });
+      if (focus) {
+        brief.querySelector('[data-step="' + n + '"] legend').focus();
+        brief.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+      }
+    };
+    var currentStep = function () {
+      var shown = brief.querySelector(".step:not([hidden])");
+      return shown ? Number(shown.getAttribute("data-step")) : 1;
+    };
+    brief.querySelectorAll("[data-next]").forEach(function (b) {
+      b.addEventListener("click", function () { update(); goTo(currentStep() + 1, true); });
+    });
+    brief.querySelectorAll("[data-back]").forEach(function (b) {
+      b.addEventListener("click", function () { goTo(currentStep() - 1, true); });
+    });
+    goTo(1, false);
     brief.addEventListener("input", update);
     brief.addEventListener("change", update);
     brief.addEventListener("submit", function (e) { e.preventDefault(); });
@@ -182,7 +228,7 @@
   //   POST {PAY_API}/mpesa   {amount, email, phone: "2547XXXXXXXX"} -> {reference, display_text}
   //   GET  {PAY_API}/status?reference=...                        -> {status: "success"|"pending"|"failed", message}
   //   POST {PAY_API}/card    {amount, email}                      -> {authorization_url}
-  // Until PAY_API is set, payments fall back to Paystack's popup with the chosen method preselected.
+  // The server is pay-worker/worker.js (a Cloudflare Worker). Paste its URL into PAY_API once it is deployed.
   var PAY_API = "";
   var PAYSTACK_KEY = "pk_live_8a364e85699350340d7651891a6d8afe5f922957"; // a pk_ key is public by design
   var dialog = document.getElementById("coffee");
@@ -218,14 +264,33 @@
     showError("");
     payBtn.disabled = false;
   }
+  var customBox = dialog.querySelector(".pay-custom");
+  var customInput = document.getElementById("coffee-custom");
+  function amountKes() {
+    if (picked("pay-amount") !== "custom") return parseInt(picked("pay-amount"), 10);
+    var v = Number(customInput.value);
+    return Number.isInteger(v) && v >= 10 && v <= 150000 ? v : 0;
+  }
   function syncForm() {
     var method = picked("pay-method");
+    var custom = picked("pay-amount") === "custom";
+    if (customBox.hidden === custom) {
+      customBox.hidden = !custom;
+      if (custom) customInput.focus();
+    }
     dialog.querySelectorAll("[data-panel]").forEach(function (panel) {
       panel.hidden = panel.getAttribute("data-panel") !== method;
     });
-    payBtn.textContent = "Pay KES " + Number(picked("pay-amount")).toLocaleString("en-KE");
+    var kes = amountKes();
+    payBtn.textContent = kes ? "Pay KES " + kes.toLocaleString("en-KE") : "Pay";
   }
+  // Anonymous: no email asked for. Paystack still needs one, so the server (or, for the card
+  // popup, the page) uses the owner's receipt address and marks the gift anonymous.
+  var anon = document.getElementById("coffee-anon");
+  var emailBox = dialog.querySelector(".pay-email");
+  anon.addEventListener("change", function () { emailBox.hidden = anon.checked; });
   form.addEventListener("change", syncForm);
+  customInput.addEventListener("input", syncForm);
 
   // 0712 345 678, 712345678, +254 712 345 678 and 254712345678 all become 254712345678
   function mpesaNumber(raw) {
@@ -279,8 +344,9 @@
     document.head.appendChild(s);
   }
 
-  // Fallback while there is no server: Paystack's popup, opened on the method chosen here.
-  function payWithPopup(email, amount, method, phone) {
+  // Card only, and only while PAY_API is not set: Paystack's popup with just the card form.
+  // M-Pesa never goes through a popup; it needs the server so the prompt goes straight to the phone.
+  function payWithPopup(email, amount, anonymous) {
     loadPaystack(function () {
       try {
         var handler = window.PaystackPop.setup({
@@ -288,8 +354,8 @@
           email: email,
           amount: amount * 100,
           currency: "KES",
-          channels: [method === "mpesa" ? "mobile_money" : "card"],
-          metadata: phone ? { phone: phone } : {},
+          channels: ["card"],
+          metadata: { purpose: "coffee", anonymous: Boolean(anonymous) },
           ref: "coffee_" + Date.now() + "_" + Math.random().toString(36).slice(2, 11),
           label: "Buy Coffee for Prof Gekonge1",
           callback: function (response) { succeed(response.reference); },
@@ -321,21 +387,27 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault(); // Cancel is type="button", so every submit (button or Enter) means pay
     var email = document.getElementById("coffee-email").value.trim();
-    var amount = parseInt(picked("pay-amount"), 10);
+    var amount = amountKes();
+    if (!amount) { customInput.focus(); return showError("Enter a whole amount from KES 10 to KES 150,000."); }
     var method = picked("pay-method");
     var phone = "";
     if (method === "mpesa") {
       phone = mpesaNumber(phoneInput.value);
       if (!phone) { phoneInput.focus(); return showError("Enter the Safaricom number that will pay, like 0712 345 678."); }
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("Enter your email so Paystack can send your receipt.");
+    var anonymous = anon.checked;
+    if (!anonymous && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("Enter your email so Paystack can send your receipt, or tick Give anonymously.");
     showError("");
     payBtn.disabled = true;
 
-    if (!PAY_API) return payWithPopup(email, amount, method, phone);
+    if (!PAY_API) {
+      if (method === "card") return payWithPopup(anonymous ? dialog.getAttribute("data-anon-email") : email, amount, anonymous);
+      payBtn.disabled = false;
+      return showError("M-Pesa prompts are not switched on yet. Choose Card, or try M-Pesa again soon.");
+    }
 
     if (method === "card") {
-      return api("/card", { amount: amount, email: email }).then(function (data) {
+      return api("/card", { amount: amount, email: email, anonymous: anonymous }).then(function (data) {
         window.location.href = data.authorization_url;
       }).catch(function (err) {
         showError(err.message || "Couldn't reach the payment server. Try again.");
@@ -343,7 +415,7 @@
       });
     }
     setWaiting(true, "Sending the prompt to " + phoneInput.value.trim() + "...");
-    api("/mpesa", { amount: amount, email: email, phone: phone }).then(function (data) {
+    api("/mpesa", { amount: amount, email: email, anonymous: anonymous, phone: phone }).then(function (data) {
       setWaiting(true, data.display_text || "Enter your M-Pesa PIN on the prompt to finish paying.");
       poll(data.reference, 30); // about two minutes
     }).catch(function (err) {

@@ -10,7 +10,7 @@ import html
 import json
 import os
 import sys
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as c  # noqa: E402
@@ -64,6 +64,8 @@ def fold(cls="", label=None):
 
 
 # ---------------------------------------------------------------- icons & covers
+
+WA_ICON = ('<svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.88 9.89m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg>')
 
 HOMEGYM_ICON = (
     '<svg class="app-icon" viewBox="0 0 108 108" width="96" height="96" role="img" aria-label="Home Gym icon">'
@@ -202,7 +204,7 @@ def head(*, title, desc, path, root, jsonld, noindex=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
 <link rel="stylesheet" href="{root}assets/css/site.css">
-<script>(function(d){{d.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))d.classList.add("seen");sessionStorage.setItem("seen","1")}}catch(e){{}}}})(document.documentElement)</script>
+<script>(function(d){{d.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}}catch(e){{}}}})(document.documentElement)</script>
 <script src="{root}assets/js/site.js" defer></script>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": jsonld}, ensure_ascii=False)}</script>
 </head>
@@ -272,7 +274,19 @@ def footer(root, cta=True):
   </div>
   <p class="wrap foot-copy">© {YEAR} Fidelis Gekonge</p>
 </footer>
-<dialog id="coffee" class="pay" aria-labelledby="coffee-h">
+<div class="wa-float">
+  <div class="wa-panel" id="wa-panel" role="dialog" aria-labelledby="wa-h" hidden>
+    <div class="wa-panel-head">
+      {logo()}
+      <div><p class="wa-h" id="wa-h">Fidelis Gekonge</p><p class="wa-sub">Usually replies within a day</p></div>
+    </div>
+    <p class="wa-bubble">Hello! Tell me what you want built, or just ask a question.</p>
+    <a class="wa-start" href="https://wa.me/{c.WHATSAPP}?text={quote("Hello Fidelis, I found you through your portfolio.")}">{WA_ICON}Chat on WhatsApp</a>
+    <p class="wa-other"><a href="tel:+{c.WHATSAPP}">Call {c.PHONE}</a> or <a href="mailto:{c.EMAIL}">email me</a></p>
+  </div>
+  <button class="wa-fab" type="button" aria-expanded="false" aria-controls="wa-panel" aria-label="Contact me on WhatsApp">{WA_ICON}</button>
+</div>
+<dialog id="coffee" class="pay" aria-labelledby="coffee-h" data-anon-email="{c.EMAIL.replace("@", "+coffee@")}">
   <form method="dialog" novalidate>
     <div class="pay-head">
       {fold("pay-mark")}
@@ -281,7 +295,11 @@ def footer(root, cta=True):
     <div class="pay-body">
       <fieldset class="pay-amounts">
         <legend>Amount</legend>
-        <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}"{" checked" if a == 250 else ""}><span>KES {a:,}</span></label>' for a in (100, 250, 500, 1000))}</div>
+        <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}"{" checked" if a == 250 else ""}><span>KES {a:,}</span></label>' for a in (100, 250, 500, 1000))}<label class="pay-tile pay-tile-other"><input type="radio" name="pay-amount" value="custom"><span>Other amount</span></label></div>
+        <div class="pay-custom" hidden>
+          <label for="coffee-custom">Your amount in KES</label>
+          <input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="For example 300">
+        </div>
       </fieldset>
       <fieldset class="pay-methods">
         <legend>Pay with</legend>
@@ -298,8 +316,11 @@ def footer(root, cta=True):
       <div class="pay-panel" data-panel="card" hidden>
         <p class="pay-hint">You enter your card on Paystack's secure page, then come straight back here.</p>
       </div>
-      <label for="coffee-email">Email, for your receipt</label>
-      <input id="coffee-email" type="email" autocomplete="email" required>
+      <label class="pay-anon"><input id="coffee-anon" type="checkbox"><span><b>Give anonymously</b> No email and no receipt, and I never ask your name.</span></label>
+      <div class="pay-email">
+        <label for="coffee-email">Email, for your receipt</label>
+        <input id="coffee-email" type="email" autocomplete="email" required>
+      </div>
       <p class="coffee-error" role="alert" hidden></p>
     </div>
     <div class="pay-wait" hidden>
@@ -678,13 +699,14 @@ def page_about():
                jsonld=[{"@type": "ProfilePage", "@id": c.SITE + "about/", "url": c.SITE + "about/",
                         "mainEntity": person()}, crumbs(("Home", ""), ("About", "about/"))])
     out += header(root, "About")
-    out += f"""<section class="page-head">
+    out += f"""<div class="about-flow">
+  <div class="about-float">{fold("about-mark fold-loop", "My logo: a green ribbon and a black ribbon crossing into an S")}</div>
+<section class="page-head">
   <div class="wrap about-head">
     <div>
       <h1>About me</h1>
       <p class="lede">I'm Fidelis Gekonge, known online as Prof Gekonge1. I build software for businesses and organisations, and I am growing Vumakua into a company that does the same at a bigger scale.</p>
     </div>
-    {fold("about-mark", "My logo: a green ribbon and a black ribbon crossing into an S")}
   </div>
 </section>
 <section class="section section-tight">
@@ -696,10 +718,11 @@ def page_about():
 </section>
 <section class="section section-soft" aria-labelledby="time-h">
   <div class="wrap">
-    <div class="section-head reveal"><h2 id="time-h">How it grew</h2><p>Dated from when each project started.</p></div>
+    <div class="section-head section-head-left reveal"><h2 id="time-h">How it grew</h2><p>Dated from when each project started.</p></div>
     <ol class="timeline">{steps}</ol>
   </div>
 </section>
+</div><!-- /about-flow -->
 """
     out += footer(root)
     return "about/index.html", out
@@ -758,33 +781,38 @@ def page_contact():
   <div class="wrap contact-grid">
     <form id="brief" class="brief" novalidate aria-labelledby="brief-h">
       <h2 id="brief-h">Send me a brief</h2>
-      <p class="brief-intro">Four short steps. Your answers turn into a message you can send by email or WhatsApp.</p>
-      <fieldset class="step">
-        <legend><span class="step-n" aria-hidden="true">1</span>What do you need?</legend>
+      <p class="brief-intro">Three short steps. Your answers turn into a message you can send by email or WhatsApp.</p>
+      <ol class="brief-progress" aria-label="Steps">
+        <li data-for="1" aria-current="step"><span>1</span>What you need</li>
+        <li data-for="2"><span>2</span>Timing, budget and details</li>
+        <li data-for="3"><span>3</span>Check and send</li>
+      </ol>
+      <fieldset class="step" data-step="1">
+        <legend tabindex="-1"><span class="step-n" aria-hidden="true">1</span>What do you need?</legend>
         <p class="step-hint">Pick as many as apply.</p>
         <div class="ticks">{needs}</div>
+        <div class="step-nav"><button class="btn" type="button" data-next>Next: timing and budget</button></div>
       </fieldset>
-      <fieldset class="step">
-        <legend><span class="step-n" aria-hidden="true">2</span>When, and roughly how much?</legend>
+      <fieldset class="step" data-step="2">
+        <legend tabindex="-1"><span class="step-n" aria-hidden="true">2</span>When, roughly how much, and tell me about it</legend>
         <div class="two">
           <div><label for="b-when">When do you need it?</label><select id="b-when" name="when">{when}</select></div>
           <div><label for="b-budget">Budget</label><select id="b-budget" name="budget">{budget}</select></div>
         </div>
-      </fieldset>
-      <fieldset class="step">
-        <legend><span class="step-n" aria-hidden="true">3</span>Tell me about it</legend>
-        <label for="b-about">What should it do, and who is it for?</label>
+        <label for="b-about">Tell me about it: what should it do, and who is it for?</label>
         <textarea id="b-about" name="about" rows="5" placeholder="For example: a booking site for my salon, with M-Pesa deposits."></textarea>
         <label for="b-name">Your name</label>
         <input id="b-name" name="name" autocomplete="name">
+        <div class="step-nav"><button class="btn btn-ghost" type="button" data-back>Back</button><button class="btn" type="button" data-next>Next: check your brief</button></div>
       </fieldset>
-      <fieldset class="step">
-        <legend><span class="step-n" aria-hidden="true">4</span>Check it and send</legend>
+      <fieldset class="step" data-step="3">
+        <legend tabindex="-1"><span class="step-n" aria-hidden="true">3</span>Check it and send</legend>
         <div class="brief-preview" aria-live="polite"><pre id="brief-text"></pre></div>
         <div class="brief-send">
           <a class="btn" data-send="email" href="mailto:{c.EMAIL}">Send by email</a>
           <a class="btn btn-ghost" data-send="whatsapp" href="https://wa.me/{c.WHATSAPP}">Send on WhatsApp</a>
         </div>
+        <div class="step-nav"><button class="btn btn-ghost" type="button" data-back>Back</button></div>
       </fieldset>
     </form>
     <aside class="direct" aria-labelledby="direct-h">

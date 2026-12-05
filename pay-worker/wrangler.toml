@@ -1,0 +1,9 @@
+name = "prof-coffee-pay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Set the key as a secret, never here:  npx wrangler secret put PAYSTACK_SECRET_KEY
+
+[vars]
+# Receipts for anonymous gifts come here, since Paystack needs an email on every payment.
+ANON_EMAIL = "fidgek2+coffee@gmail.com"

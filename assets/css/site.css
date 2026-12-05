@@ -112,9 +112,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   background: var(--bg);
   animation: loader-out 0.5s ease 3.5s forwards;
 }
-.js.seen .loader, .js.is-loaded .loader { animation: loader-out 0.45s ease forwards; }
-.js.seen .loader { animation-duration: 0.01s; }
-.loader-mark { width: 140px; }
+.js.is-loaded .loader { animation: loader-out 0.45s ease forwards; }
+.loader-mark { width: 170px; }
 .loader-mark::before { display: none; }
 /* The two halves keep crossing: green swings in from the left, ink drops in from the top. */
 .loader-mark .fold-green { animation: loader-fold-green 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
@@ -513,7 +512,15 @@ textarea { resize: vertical; }
 /* ------------------------------------------------------------ about */
 
 .about-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; }
-.about-mark { width: 100%; max-width: 380px; justify-self: end; }
+/* The logo floats beside the page, folding over and over, until "How it grew" ends. */
+.about-flow { position: relative; --float-w: clamp(220px, 24vw, 330px); }
+.about-flow .wrap { padding-right: calc(var(--float-w) + 2.5rem); }
+.about-flow .about-head { grid-template-columns: 1fr; }
+.about-float { position: absolute; z-index: 1; top: 0; bottom: 0; right: max(1.25rem, (100% - 1180px) / 2); width: var(--float-w); pointer-events: none; }
+.about-float .about-mark { position: sticky; top: calc(50vh - var(--float-w) * 0.32); margin-top: clamp(3.5rem, 8vw, 6rem); }
+.about-float .about-mark::before { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.fold-loop .fold-green { animation: loader-fold-green 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.fold-loop .fold-ink { animation: loader-fold-ink 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s infinite; }
 .prose { max-width: 68ch; }
 .prose p { font-size: 1.15rem; }
 .timeline { position: relative; display: grid; gap: 2.2rem; padding-left: 2.4rem; max-width: 760px; }
@@ -544,6 +551,22 @@ legend { font-weight: 600; margin-bottom: 0.6rem; padding: 0; }
 .step-hint { color: var(--muted); font-size: 0.95rem; margin: -0.2rem 0 0.8rem; }
 .step > label:first-of-type { margin-top: 0.4rem; }
 
+/* With JavaScript the brief becomes a three-step wizard with a progress bar. */
+.brief-progress, .step-nav { display: none; }
+.is-wizard .brief-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0 0 1.8rem; }
+.brief-progress li { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.brief-progress li::before { content: ""; height: 6px; border-radius: 3px; background: var(--line); transform: skewX(-20deg); transition: background-color 0.3s ease; }
+.brief-progress li[aria-current], .brief-progress li.is-done { color: var(--fg); }
+.brief-progress li[aria-current]::before, .brief-progress li.is-done::before { background: var(--brand); }
+.brief-progress span { display: none; }
+.is-wizard .step { padding: 0; animation: step-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.is-wizard .step::before { display: none; }
+.is-wizard .step legend { margin-left: 0; }
+.step legend:focus { outline: none; }
+.is-wizard .step-nav { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.step-nav .btn:last-child { margin-left: auto; }
+.step-nav .btn:only-child[data-back] { margin-left: 0; }
+@keyframes step-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
 .ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.5rem; }
 .tick { margin: 0; font-weight: 500; }
 .tick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -595,6 +618,33 @@ legend { font-weight: 600; margin-bottom: 0.6rem; padding: 0; }
 .sheet-apps p { color: var(--muted); margin: 0; flex: 1; }
 .sheet-apps .stack { font-size: 0.9rem; color: var(--muted); padding-top: 0.6rem; border-top: 1px solid var(--line); margin-top: 0.4rem; }
 
+/* ------------------------------------------------------------ floating WhatsApp */
+
+.wa-float { position: fixed; z-index: 50; right: clamp(1rem, 2.5vw, 1.75rem); bottom: clamp(1rem, 2.5vw, 1.75rem); display: grid; justify-items: end; gap: 0.8rem; }
+.wa-fab {
+  position: relative; width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.5); transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wa-fab .wa-icon { width: 30px; height: 30px; }
+.wa-fab:hover { transform: scale(1.07) rotate(-6deg); }
+.wa-fab[aria-expanded="true"] { transform: rotate(-10deg); }
+/* A ring pulses three times after the page settles, then stays still. */
+.wa-fab::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: wa-pulse 2.2s ease-out 2.5s 3; }
+@keyframes wa-pulse { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+.wa-panel { width: min(320px, 100vw - 2rem); background: var(--surface); color: var(--fg); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.55); border: 1px solid var(--line); animation: pay-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom right; }
+.wa-panel-head { display: flex; align-items: center; gap: 0.8rem; padding: 0.9rem 1rem; background: var(--ink); color: var(--on-ink); }
+.wa-panel-head .logo { width: 46px; height: auto; padding: 7px 6px; border-radius: 12px; background: #F3F6F2; flex: none; }
+.wa-panel-head .logo-ink { fill: #231F20; }
+.wa-h { margin: 0; font: 650 1.05rem var(--display); }
+.wa-sub { margin: 0; font-size: 0.85rem; color: var(--on-ink-muted); }
+.wa-bubble { margin: 1rem 1rem 0.9rem; padding: 0.7rem 0.9rem; border-radius: 4px 14px 14px 14px; background: var(--soft); font-size: 0.95rem; }
+.wa-start { display: flex; align-items: center; justify-content: center; gap: 0.55rem; margin: 0 1rem; min-height: 48px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 650; text-decoration: none; }
+.wa-start .wa-icon { width: 20px; height: 20px; }
+.wa-start:hover { filter: brightness(1.08); }
+.wa-other { margin: 0.8rem 1rem 1rem; text-align: center; font-size: 0.88rem; color: var(--muted); }
+.wa-other a { color: var(--fg); }
+
 /* ------------------------------------------------------------ coffee payment */
 
 dialog.pay { width: min(460px, 100% - 1.5rem); padding: 0; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); }
@@ -612,6 +662,13 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pay fieldset + fieldset { margin-top: 1.1rem; }
 .pay-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
 .pay-tile, .pay-switch label { margin: 0; }
+.pay-tile-other { grid-column: 1 / -1; }
+.pay-custom label { margin-top: 0.8rem; }
+.pay-anon { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.1rem 0 0; padding: 0.8rem 0.9rem; border-radius: 12px; border: 1px solid var(--line); font-weight: 400; cursor: pointer; }
+.pay-anon input { width: 1.2rem; height: 1.2rem; min-height: 0; flex: none; margin: 0.15rem 0 0; accent-color: var(--accent); }
+.pay-anon span { font-size: 0.9rem; color: var(--muted); }
+.pay-anon b { display: block; color: var(--fg); font-weight: 650; }
+.pay-anon:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
 .pay input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .pay-tile span { display: grid; place-items: center; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); font-weight: 650; font-size: 0.95rem; cursor: pointer; white-space: nowrap; }
 .pay-tile span:hover { border-color: var(--fg); }
@@ -652,7 +709,11 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .case-body { grid-row: auto; }
   .app { grid-template-columns: 1fr; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
-  .about-mark { justify-self: start; max-width: 260px; }
+  .about-flow { --float-w: 110px; }
+  .about-flow .wrap { padding-right: 0; }
+  .about-flow .page-head .wrap { padding-right: calc(var(--float-w) + 1rem); }
+  .about-float { bottom: auto; top: 2rem; right: 1.25rem; }
+  .about-float .about-mark { position: static; margin-top: 0; }
 }
 
 @media (max-width: 760px) {

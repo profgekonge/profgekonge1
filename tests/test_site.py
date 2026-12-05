@@ -535,10 +535,21 @@ class ContactDesignTests(unittest.TestCase):
                 self.assertIn(f'href="{href}"', aside)
         self.assertGreaterEqual(aside.count("<svg"), 5)
 
-    def test_brief_steps_are_numbered(self):
+    def test_brief_is_three_step_wizard(self):
         p = load("contact/index.html")
         steps = [a for a in p.attr("fieldset") if "step" in (a.get("class") or "").split()]
-        self.assertGreaterEqual(len(steps), 3)
+        self.assertEqual(len(steps), 3)
+        self.assertEqual([a.get("data-step") for a in steps], ["1", "2", "3"])
+        self.assertEqual(len([b for b in p.attr("button") if "data-next" in b]), 2)
+        self.assertEqual(len([b for b in p.attr("button") if "data-back" in b]), 2)
+        progress = [a for a in p.attr("ol") if "brief-progress" in (a.get("class") or "")]
+        self.assertEqual(len(progress), 1)
+        text = p.text.split('id="brief"')[1].split("</form>")[0]
+        self.assertLess(text.index("What do you need?"), text.index("When"))
+        self.assertLess(text.index("Tell me about it"), text.index("Check it and send"))
+        js = read("assets/js/site.js")
+        self.assertIn("data-next", js)
+        self.assertIn("is-wizard", js)  # without JavaScript every step stays visible
 
 
 class PaymentDialogTests(unittest.TestCase):
@@ -549,8 +560,38 @@ class PaymentDialogTests(unittest.TestCase):
         methods = sorted(a["value"] for a in p.attr("input", name="pay-method"))
         self.assertEqual(methods, ["card", "mpesa"])
         self.assertTrue(p.attr("input", id="coffee-phone", type="tel"))
-        self.assertEqual(len(p.attr("input", name="pay-amount")), 4)
+        amounts = [a["value"] for a in p.attr("input", name="pay-amount")]
+        self.assertEqual(len(amounts), 5)
+        self.assertIn("custom", amounts)
+        custom = p.attr("input", id="coffee-custom")
+        self.assertEqual(custom[0].get("type"), "number")
+        self.assertEqual(custom[0].get("min"), "10")
         self.assertIn("coffee-email", p.ids)
+
+    def test_mpesa_never_opens_paystack_popup(self):
+        js = read("assets/js/site.js")
+        popup = js[js.index("function payWithPopup"):]
+        popup = popup[:popup.index(chr(10) + "  }" + chr(10))]
+        self.assertIn('channels: ["card"]', popup)
+        self.assertNotIn("mobile_money", popup)
+
+    def test_worker_charges_mpesa_server_side(self):
+        w = read("pay-worker/worker.js")
+        for needle in ('PAYSTACK = "https://api.paystack.co"', '"/charge"', "mobile_money", 'provider: "mpesa"', "env.PAYSTACK_SECRET_KEY",
+                       "/transaction/initialize", "/transaction/verify/", 'channels: ["card"]',
+                       "https://profgekonge.github.io", "Access-Control-Allow-Origin"):
+            self.assertIn(needle, w)
+        self.assertNotIn("sk_live", w)
+        self.assertIn("main = ", read("pay-worker/wrangler.toml"))
+
+    def test_can_give_anonymously(self):
+        p = load("index.html")
+        anon = p.attr("input", id="coffee-anon")
+        self.assertEqual(anon[0].get("type"), "checkbox")
+        self.assertIn("anonymous", read("assets/js/site.js"))
+        w = read("pay-worker/worker.js")
+        self.assertIn("input.anonymous", w)
+        self.assertIn("env.ANON_EMAIL", w)
 
     def test_no_secret_key_on_site(self):
         for name in all_html() + ["assets/js/site.js"]:
@@ -561,6 +602,42 @@ class PaymentDialogTests(unittest.TestCase):
         js = read("assets/js/site.js")
         for needle in ("PAY_API", "/mpesa", "/card", "/status", "authorization_url", "2547"):
             self.assertIn(needle, js)
+
+
+class AboutFloatTests(unittest.TestCase):
+    def test_logo_loops_and_floats_through_timeline(self):
+        text = read("about/index.html")
+        flow = text.split('class="about-flow"')[1]
+        self.assertIn('class="about-float"', flow.split("<section")[0])  # the floating logo leads the flow
+        self.assertIn("fold-loop", flow.split("<section")[0])
+        self.assertIn('class="timeline"', flow.split("</div><!-- /about-flow -->")[0])  # floats until the timeline ends
+        css = read("assets/css/site.css")
+        block = css.split(".about-float .about-mark {")[1].split("}")[0]
+        self.assertIn("position: sticky", block)
+        self.assertIn(".fold-loop .fold-green", css)
+        self.assertIn("infinite", css.split(".fold-loop .fold-green")[1].split("}")[0])
+
+
+class LoaderVisibleTests(unittest.TestCase):
+    def test_loader_shows_on_every_load(self):
+        self.assertNotIn(".js.seen .loader", read("assets/css/site.css"))
+        head = read("index.html").split("</head>")[0]
+        self.assertNotIn('classList.add("seen")', head)
+        self.assertIn("fold loader-mark", read("index.html"))
+
+
+class WhatsAppFloatTests(unittest.TestCase):
+    def test_every_page_has_floating_whatsapp(self):
+        for name in list(PAGES) + ["404.html"]:
+            with self.subTest(page=name):
+                p = load(name)
+                fab = [b for b in p.attr("button") if "wa-fab" in (b.get("class") or "").split()]
+                self.assertEqual(len(fab), 1)
+                self.assertEqual(fab[0].get("aria-controls"), "wa-panel")
+                self.assertEqual(fab[0].get("aria-expanded"), "false")
+                self.assertIn("wa-panel", p.ids)
+                self.assertTrue([a for a in p.attr("a") if a.get("href", "").startswith("https://wa.me/" + c.WHATSAPP + "?text=")])
+        self.assertIn("wa-fab", read("assets/js/site.js"))
 
 
 class SiteFileTests(unittest.TestCase):

@@ -105,14 +105,19 @@ async function mpesa(input, env) {
   return [{ message: result.json.message || result.data.message || "M-Pesa could not send the prompt. Try again." }, 502];
 }
 
+const FINAL_FAILURE = /cancel|declin|insufficient|timed? ?out|expired|rejected|wrong pin|invalid pin/i;
+
 async function status(reference, env) {
   if (!REFERENCE.test(reference || "")) return [{ message: "Unknown payment." }, 400];
   const result = await paystack(env, "/transaction/verify/" + encodeURIComponent(reference));
   if (!result.ok) return [{ status: "pending" }, 200]; // not recorded yet: keep waiting
   const state = result.data.status;
+  const why = String(result.data.gateway_response || "");
   if (state === "success") return [{ status: "success" }, 200];
-  if (state === "failed" || state === "reversed") {
-    return [{ status: "failed", message: result.data.gateway_response || "M-Pesa didn't complete the payment." }, 200];
+  // A prompt cancelled on the phone, a short balance or an expired prompt is over: say so now
+  // instead of waiting out the countdown.
+  if (state === "failed" || state === "reversed" || FINAL_FAILURE.test(why)) {
+    return [{ status: "failed", message: why || "M-Pesa didn't complete the payment." }, 200];
   }
   return [{ status: "pending" }, 200]; // ongoing, pending, or abandoned while the prompt is still open
 }
@@ -128,7 +133,7 @@ async function card(input, env) {
     currency: "KES",
     channels: ["card"],
     callback_url: SITE + "success-page.html",
-    metadata: { purpose: "coffee", anonymous: Boolean(input.anonymous) },
+    metadata: { purpose: "coffee", anonymous: Boolean(input.anonymous), cancel_action: SITE + "success-page.html?cancelled=1" },
   });
   if (result.ok && result.data.authorization_url) return [{ authorization_url: result.data.authorization_url }, 200];
   return [{ message: result.json.message || "Paystack could not start the card payment." }, 502];

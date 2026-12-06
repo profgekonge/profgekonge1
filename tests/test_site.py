@@ -742,6 +742,20 @@ class CoffeeCounterTests(unittest.TestCase):
         self.assertIn("@keyframes print", self.css)
         self.assertIn('qr.setAttribute("d", d.qr.path)', self.js)
 
+    def test_failed_payment_offers_retry_and_restart(self):
+        self.assertIn('class="pay-fail"', self.dialog)
+        self.assertIn("data-retry", self.dialog)
+        self.assertIn("data-restart", self.dialog)
+        self.assertIn('if (data.status === "failed") return showFail(', self.js)
+        self.assertIn('showFail("No confirmation yet", NO_ANSWER)', self.js)  # the countdown ran out
+        self.assertIn("sendPrompt(lastPrompt)", self.js)  # Try again re-sends the same prompt
+
+    def test_cancelled_card_payment_lands_on_a_try_again_page(self):
+        text = read("success-page.html")
+        self.assertIn('data-state="failed"', text)
+        self.assertIn('data-open="coffee"', text.split('data-state="failed"')[1].split("</div>")[0])
+        self.assertIn('params.get("cancelled")', self.js)
+
     def test_reduced_motion_shows_final_states(self):
         reduced = self.css.split("@media (prefers-reduced-motion: reduce)")[-1]
         self.assertIn("animation: none !important; transition: none !important;", reduced)

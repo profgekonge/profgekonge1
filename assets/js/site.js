@@ -237,6 +237,7 @@
     };
     var checkPayment = function (tries) {
       showState("checking");
+      if (params.get("cancelled")) return showState("failed"); // cancelled on Paystack's card page
       if (!payRef) { fill("why", "This page needs a payment reference. Open it from the payment dialog."); return showState("unknown"); }
       fetch(PAY_API + "/receipt?reference=" + encodeURIComponent(payRef)).then(function (r) {
         return r.json().then(function (data) { return { ok: r.ok, data: data }; });
@@ -300,6 +301,11 @@
   var wait = dialog.querySelector(".pay-wait");
   var waitText = dialog.querySelector(".pay-wait-text");
   var done = dialog.querySelector(".pay-done");
+  var fail = dialog.querySelector(".pay-fail");
+  var failTitle = fail.querySelector("[data-fail-title]");
+  var failText = fail.querySelector(".pay-fail-text");
+  var retryBtn = fail.querySelector("[data-retry]");
+  var lastPrompt = null; // the M-Pesa payment to send again from Try again
   var ownCup = dialog.querySelector(".own-cup");
   var stkAmount = dialog.querySelector("[data-stk-amount]");
   var clockBar = dialog.querySelector(".pay-clock-bar");
@@ -338,6 +344,7 @@
     body.hidden = on;
     wait.hidden = !on;
     done.hidden = true;
+    fail.hidden = true;
     payBtn.hidden = on;
     if (!on) { stopClock(); wait.classList.remove("is-prompted"); }
     if (text) waitText.textContent = text;
@@ -438,22 +445,66 @@
     });
   }
 
+  // Not paid: a spilled cup, the reason in plain words, and Try again / Start over.
+  function showFail(title, text) {
+    clearTimeout(poller);
+    poller = null;
+    stopClock();
+    wait.classList.remove("is-prompted");
+    body.hidden = true;
+    wait.hidden = true;
+    done.hidden = true;
+    payBtn.hidden = true;
+    fail.hidden = false;
+    failTitle.textContent = title;
+    failText.textContent = text;
+    retryBtn.focus();
+  }
+  function failReason(message) {
+    var m = String(message || "");
+    if (/cancel/i.test(m)) return "The M-Pesa prompt was cancelled on the phone, so nothing was charged.";
+    if (/insufficient/i.test(m)) return "There wasn't enough money in the M-Pesa account. Top up, or try a smaller cup.";
+    if (/timed? ?out|expired/i.test(m)) return "The prompt expired before the PIN was entered. Nothing was charged.";
+    if (/pin/i.test(m)) return "M-Pesa didn't accept the PIN. Nothing was charged.";
+    return m ? m.replace(/\.?$/, ".") + " Nothing was charged." : "M-Pesa didn't complete the payment. Nothing was charged.";
+  }
+  var NO_ANSWER = "M-Pesa didn't confirm in time. If you entered your PIN, check for the M-Pesa SMS before trying again.";
+
   function poll(reference, tries) {
     poller = setTimeout(function () {
       api("/status?reference=" + encodeURIComponent(reference)).then(function (data) {
         if (data.status === "success") return succeed(reference);
-        if (data.status === "failed") {
-          setWaiting(false);
-          payBtn.disabled = false;
-          return showError(data.message || "M-Pesa didn't complete the payment. Try again.");
-        }
+        if (data.status === "failed") return showFail("Payment not completed", failReason(data.message));
         if (tries > 1) return poll(reference, tries - 1);
-        setWaiting(false);
-        payBtn.disabled = false;
-        showError("No confirmation yet. If you entered your PIN, Paystack will still email your receipt.");
-      }, function () { if (tries > 1) poll(reference, tries - 1); });
+        showFail("No confirmation yet", NO_ANSWER);
+      }, function () {
+        if (tries > 1) return poll(reference, tries - 1);
+        showFail("No confirmation yet", NO_ANSWER);
+      });
     }, 4000);
   }
+
+  // Send the PIN prompt (also used by Try again, with the same number and amount)
+  function sendPrompt(p) {
+    lastPrompt = p;
+    payBtn.disabled = true;
+    setWaiting(true, "Sending the prompt to " + p.shown + "...");
+    api("/mpesa", { amount: p.amount, email: p.email, anonymous: p.anonymous, phone: p.phone }).then(function (data) {
+      if (data.status === "success") return succeed(data.reference);
+      setWaiting(true, data.display_text || "Enter your M-Pesa PIN on the prompt to finish paying.");
+      wait.classList.add("is-prompted"); // the prompt slides onto the drawn phone
+      startClock();
+      poll(data.reference, WAIT_SECONDS / 4); // about two minutes
+    }).catch(function (err) {
+      showFail("The prompt didn't go out", err.message || "Couldn't reach the payment server. Check your connection and try again.");
+    });
+  }
+  retryBtn.addEventListener("click", function () { if (lastPrompt) sendPrompt(lastPrompt); });
+  fail.querySelector("[data-restart]").addEventListener("click", function () {
+    reset();
+    syncForm();
+    phoneInput.focus();
+  });
 
   function loadPaystack(cb) {
     if (window.PaystackPop) return cb();
@@ -537,17 +588,6 @@
         payBtn.disabled = false;
       });
     }
-    setWaiting(true, "Sending the prompt to " + phoneInput.value.trim() + "...");
-    api("/mpesa", { amount: amount, email: email, anonymous: anonymous, phone: phone }).then(function (data) {
-      if (data.status === "success") return succeed(data.reference);
-      setWaiting(true, data.display_text || "Enter your M-Pesa PIN on the prompt to finish paying.");
-      wait.classList.add("is-prompted"); // the prompt slides onto the drawn phone
-      startClock();
-      poll(data.reference, WAIT_SECONDS / 4); // about two minutes
-    }).catch(function (err) {
-      setWaiting(false);
-      showError(err.message || "Couldn't reach the payment server. Try again.");
-      payBtn.disabled = false;
-    });
+    sendPrompt({ amount: amount, email: email, anonymous: anonymous, phone: phone, shown: phoneInput.value.trim() });
   });
 })();

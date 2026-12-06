@@ -862,9 +862,23 @@ dialog.pay::backdrop { background: rgba(5, 12, 9, 0.72); backdrop-filter: blur(3
 .pay-go .pay-ico { width: 22px; height: 22px; stroke-width: 2.2; transition: transform 0.2s; }
 .pay-go [data-pay-label] { white-space: nowrap; }
 .pay-go:hover .pay-ico:last-child { transform: translateX(3px); }
+.pay .dialog-actions:has(#coffee-pay[hidden]) { justify-content: flex-end; }
+.pay .dialog-actions:has(#coffee-pay[hidden]) .btn-ghost { flex: 0 0 auto; padding-inline: 1.4rem; }
 .pay-secure { display: flex; justify-content: center; align-items: center; gap: 0.45rem; padding: 0.75rem 1.9rem 1.1rem; text-align: center; color: var(--muted); }
 .pay-secure .pay-ico { width: 16px; height: 16px; }
 .pay-secure b { color: var(--accent-text); }
+
+/* Not paid: a tipped-over cup */
+.pay-fail { display: grid; justify-items: center; gap: 0.45rem; padding: 1.8rem 1.9rem 1rem; text-align: center; }
+.pay-fail h3 { margin: 0; font-size: 1.45rem; }
+.pay-fail .pay-fail-text { margin: 0; max-width: 36ch; color: var(--muted); }
+.fail-cup { width: 180px; height: 101px; margin-bottom: 0.4rem; overflow: visible; }
+.fail-line { fill: none; stroke: var(--fg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.fail-spill { fill: #6B4226; }
+.pay-fail-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin: 1rem 0 0; }
+.pay-fail-actions .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 52px; padding-inline: 1.4rem; }
+.pay-fail-actions .pay-go { border: 0; background: linear-gradient(90deg, #1FBF66, #4BE592); color: #04140B; box-shadow: 0 12px 34px -12px rgba(34, 199, 106, 0.85); }
+.pay-fail-actions .btn-ghost { background: var(--bg); border: 1px solid var(--line); color: var(--fg); }
 
 @media (max-height: 760px) and (min-width: 561px) {
   .pay-head { padding-block: 1rem; }
@@ -885,7 +899,7 @@ dialog.pay::backdrop { background: rgba(5, 12, 9, 0.72); backdrop-filter: blur(3
   .pay .dialog-actions { gap: 0.7rem; padding-inline: 1.2rem; }
   .pay .dialog-actions .btn { min-height: 52px; font-size: 1rem; }
   .pay .dialog-actions .btn-ghost { flex: 0 0 auto; padding-inline: 1.1rem; }
-  .pay-go .pay-ico:first-child, .pay-switch .pay-tick { display: none; }
+  .dialog-actions .pay-go .pay-ico:first-child, .pay-switch .pay-tick { display: none; }
   .pay-secure { padding-inline: 1.2rem; }
 }
 

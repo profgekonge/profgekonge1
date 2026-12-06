@@ -161,3 +161,21 @@ test("receipt PDF is a narrow till slip", async () => {
   assert.equal(width, 226); // 80 mm till roll
   assert.ok(height > width * 2);
 });
+
+test("a prompt cancelled on the phone is reported as failed at once, with the reason", async () => {
+  for (const [state, why] of [["abandoned", "Transaction cancelled by user"], ["failed", "Insufficient funds"], ["ongoing", "The request timed out"]]) {
+    mockPaystack(() => ({ status: true, data: { status: state, gateway_response: why } }));
+    const data = await (await worker.fetch(new Request("https://w.example/status?reference=COFFEE-98DA80", { headers: { Origin: ORIGIN } }), env)).json();
+    assert.equal(data.status, "failed", why);
+    assert.equal(data.message, why);
+  }
+  mockPaystack(() => ({ status: true, data: { status: "ongoing", gateway_response: "Pending" } }));
+  const still = await (await worker.fetch(new Request("https://w.example/status?reference=COFFEE-98DA80", { headers: { Origin: ORIGIN } }), env)).json();
+  assert.equal(still.status, "pending");
+});
+
+test("cancelling on Paystack's card page comes back to the site", async () => {
+  mockPaystack(() => ({ status: true, data: { authorization_url: "https://checkout.paystack.com/abc" } }));
+  await worker.fetch(post("/card", { amount: 250, email: "a@b.co" }), env);
+  assert.equal(calls[0].body.metadata.cancel_action, "https://profgekonge.github.io/profgekonge1/success-page.html?cancelled=1");
+});

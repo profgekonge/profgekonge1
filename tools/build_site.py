@@ -311,6 +311,8 @@ PAY_ICONS = {
     "shield": '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "close": '<path d="M6 6l12 12M18 6 6 18"/>',
+    "retry": '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>',
+    "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "lock": '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
 }
 
@@ -427,6 +429,22 @@ def footer(root, cta=True):
         </div>
         <h3>Thank you</h3>
         <p class="pay-done-text" aria-live="polite">Payment confirmed. Printing your receipt.</p>
+      </div>
+      <div class="pay-fail" hidden>
+        <svg class="fail-cup" viewBox="0 0 160 90" aria-hidden="true" focusable="false">
+          <path class="fail-spill" d="M80 58c8 3 12 9 24 11 14 2 34 0 42 5 6 4-4 8-18 8H70c-8 0-10-4-4-6 6-2 8-6 14-18z"/>
+          <circle class="fail-spill" cx="138" cy="64" r="2.6"/><circle class="fail-spill" cx="148" cy="70" r="1.7"/>
+          <path class="fail-line" d="M84 24 40 36a11 11 0 0 0 0 22l44 12"/>
+          <ellipse class="fail-line" cx="84" cy="47" rx="6.5" ry="23"/>
+          <path class="fail-line" d="M50 33.5c-2-9 12-13 16-5.5"/>
+          <path class="fail-line" d="M22 82h40"/>
+        </svg>
+        <h3 data-fail-title>Payment not completed</h3>
+        <p class="pay-fail-text" aria-live="assertive">M-Pesa didn't complete the payment.</p>
+        <p class="pay-fail-actions">
+          <button class="btn pay-go" type="button" data-retry>{ico("retry")}Try again</button>
+          <button class="btn btn-ghost" type="button" data-restart>{ico("back")}Start over</button>
+        </p>
       </div>
     </div>
     <div class="pay-foot">
@@ -1028,6 +1046,11 @@ def page_success():
           </article>
         </div>
       </div>
+    </div>
+    <div class="thanks-state" data-state="failed" hidden>
+      <h1>Payment not completed</h1>
+      <p class="lede">The card payment was cancelled, so nothing was charged. You can try again whenever you like.</p>
+      <p class="hero-actions"><button class="btn" type="button" data-open="coffee">Try again</button><a class="btn btn-ghost" href="./">Back to the site</a></p>
     </div>
     <div class="thanks-state" data-state="unknown" hidden>
       <h1>We couldn't confirm this payment yet</h1>

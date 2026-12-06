@@ -295,6 +295,7 @@
   var form = dialog.querySelector("form");
   var errorEl = dialog.querySelector(".coffee-error");
   var payBtn = document.getElementById("coffee-pay");
+  var payLabel = payBtn.querySelector("[data-pay-label]");
   var body = dialog.querySelector(".pay-body");
   var wait = dialog.querySelector(".pay-wait");
   var waitText = dialog.querySelector(".pay-wait-text");
@@ -375,7 +376,7 @@
     amountHint.classList.toggle("is-error", Boolean(own.msg));
     customInput.setAttribute("aria-invalid", String(Boolean(own.msg)));
     var kes = amountKes();
-    payBtn.textContent = kes ? "Pay KES " + kes.toLocaleString("en-KE") : "Pay";
+    payLabel.textContent = kes ? "Pay KES " + kes.toLocaleString("en-KE") : "Pay";
     payBtn.disabled = !kes;
     stkAmount.textContent = "KES " + (kes || 0).toLocaleString("en-KE");
     pourOwnCup(own.kes);

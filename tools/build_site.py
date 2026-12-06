@@ -298,6 +298,27 @@ PHONE = (
 )
 
 
+# Small line icons for the coffee dialog (24 x 24, drawn with currentColor)
+PAY_ICONS = {
+    "cup": '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4"/>',
+    "pour": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    "wallet": '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',
+    "mobile": '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    "card": '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M7 15h4"/>',
+    "phone": '<path d="M5 4h3l1.5 4-2 1.5a11 11 0 0 0 7 7l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    "check": '<path d="m6 12.5 4 4 8-9"/>',
+    "shield": '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "close": '<path d="M6 6l12 12M18 6 6 18"/>',
+    "lock": '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+}
+
+
+def ico(name, cls="pay-ico"):
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{PAY_ICONS[name]}</svg>'
+
+
 def footer(root, cta=True):
     band = ""
     if cta:
@@ -355,31 +376,28 @@ def footer(root, cta=True):
   <form method="dialog" novalidate>
     <div class="pay-head">
       {fold("pay-mark")}
-      <div><h2 id="coffee-h">Buy me a coffee</h2><p>Thank you for keeping the free apps free.</p></div>
+      <div class="pay-title"><h2 id="coffee-h">Buy me a coffee</h2><p>Thank you for keeping the free apps free.</p></div>
     </div>
     <div class="pay-scroll">
       <div class="pay-body">
         <fieldset class="pay-amounts">
-          <legend>Pick a coffee</legend>
-          <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}" data-drink="{name}"{" checked" if a == 250 else ""}><span>{cup(kind)}<b>{name}</b><small>KES {a:,}</small></span></label>' for a, name, kind in DRINKS)}</div>
+          <legend>{ico("cup")}Pick a coffee</legend>
+          <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}" data-drink="{name}"{" checked" if a == 250 else ""}><span>{ico("check", "pay-tick")}{cup(kind)}<b>{name}</b><small>KES {a:,}</small></span></label>' for a, name, kind in DRINKS)}</div>
           <div class="pay-own">
-            {OWN_CUP}
-            <div class="pay-own-field">
-              <label for="coffee-custom">Or pour your own amount</label>
-              <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
-              <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
-            </div>
+            <label for="coffee-custom">{ico("pour")}Or pour your own amount</label>
+            <div class="pay-kes">{OWN_CUP}<span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
+            <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
           </div>
         </fieldset>
         <fieldset class="pay-methods">
-          <legend>Pay with</legend>
+          <legend>{ico("wallet")}Pay with</legend>
           <div class="pay-switch">
-            <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
-            <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+            <label><input type="radio" name="pay-method" value="mpesa" checked><span>{ico("mobile")}M-Pesa{ico("check", "pay-tick")}</span></label>
+            <label><input type="radio" name="pay-method" value="card"><span>{ico("card")}Card{ico("check", "pay-tick")}</span></label>
           </div>
         </fieldset>
         <div class="pay-panel" data-panel="mpesa">
-          <label for="coffee-phone">M-Pesa phone number</label>
+          <label for="coffee-phone">{ico("phone")}M-Pesa phone number</label>
           <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" aria-describedby="phone-hint">
           <p class="pay-hint" id="phone-hint">The PIN prompt comes to this phone.</p>
         </div>
@@ -388,8 +406,8 @@ def footer(root, cta=True):
         </div>
         <div class="pay-receipt">
           <div class="pay-email">
-            <label for="coffee-email">Email for your receipt</label>
-            <input id="coffee-email" type="email" autocomplete="email" required>
+            <label for="coffee-email">{ico("mail")}Email for your receipt</label>
+            <input id="coffee-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           </div>
           <label class="pay-anon"><input id="coffee-anon" type="checkbox"><span>Give anonymously, with no email or receipt</span></label>
         </div>
@@ -413,10 +431,10 @@ def footer(root, cta=True):
     </div>
     <div class="pay-foot">
       <div class="dialog-actions">
-        <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
-        <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
+        <button class="btn btn-ghost" type="button" value="cancel" data-close>{ico("close")}Cancel</button>
+        <button class="btn pay-go" id="coffee-pay" type="submit" value="pay">{ico("shield")}<span data-pay-label>Pay KES 250</span>{ico("arrow")}</button>
       </div>
-      <p class="pay-secure">Payments are processed by Paystack.</p>
+      <p class="pay-secure">{ico("lock")}Payments are processed by <b>Paystack</b></p>
     </div>
   </form>
 </dialog>

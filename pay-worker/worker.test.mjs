@@ -133,3 +133,10 @@ test("no receipt for unpaid or foreign payments", async () => {
   assert.equal((await worker.fetch(get("/receipt?reference=ISP-123"), env)).status, 400);
   assert.equal(calls.length, 0);
 });
+
+test("receipt PDF opens in the browser from a plain link", async () => {
+  mockPaystack(() => ({ status: true, data: PAID }));
+  const res = await worker.fetch(new Request("https://w.example/receipt.pdf?reference=COFFEE-98DA80"), env); // no Origin: a link in a new tab
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("Content-Disposition"), /^inline; filename="COFFEE-98DA80\.pdf"/);
+});

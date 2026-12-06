@@ -241,26 +241,33 @@ async function receiptPdf(r) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    // The PDF opens from a plain link in a new tab, which sends no Origin. It only shows a
+    // verified, masked receipt for a reference the payer already has, so it is open to links.
+    if (request.method === "GET" && url.pathname === "/receipt.pdf") {
+      if (!env.PAYSTACK_SECRET_KEY) return reply({ message: "Payments are not set up yet." }, 503, "");
+      try {
+        const [data, code] = await receipt(url.searchParams.get("reference"), env);
+        if (code !== 200) return reply(data, code, "");
+        return new Response(await receiptPdf(data), { status: 200, headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": 'inline; filename="' + data.reference + '.pdf"',
+          "Cache-Control": "private, max-age=300",
+        } });
+      } catch (err) {
+        return reply({ message: "Couldn't make the receipt. Try again." }, 502, "");
+      }
+    }
     const origin = allowedOrigin(request, env);
     if (!origin) return reply({ message: "Not allowed." }, 403, "");
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) }); // a 204 cannot carry a body
     if (!env.PAYSTACK_SECRET_KEY) return reply({ message: "Payments are not set up yet." }, 503, origin);
-    const url = new URL(request.url);
     try {
       let out;
       if (request.method === "POST" && url.pathname === "/mpesa") out = await mpesa(await request.json(), env);
       else if (request.method === "POST" && url.pathname === "/card") out = await card(await request.json(), env);
       else if (request.method === "GET" && url.pathname === "/status") out = await status(url.searchParams.get("reference"), env);
       else if (request.method === "GET" && url.pathname === "/receipt") out = await receipt(url.searchParams.get("reference"), env);
-      else if (request.method === "GET" && url.pathname === "/receipt.pdf") {
-        const [data, code] = await receipt(url.searchParams.get("reference"), env);
-        if (code !== 200) return reply(data, code, origin);
-        return new Response(await receiptPdf(data), { status: 200, headers: {
-          ...corsHeaders(origin), "Content-Type": "application/pdf",
-          "Content-Disposition": 'attachment; filename="' + data.reference + '.pdf"',
-          "Access-Control-Expose-Headers": "Content-Disposition",
-        } });
-      }
       else out = [{ message: "Not found." }, 404];
       return reply(out[0], out[1], origin);
     } catch (err) {

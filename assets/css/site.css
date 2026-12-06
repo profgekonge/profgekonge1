@@ -144,6 +144,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 .btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .btn-ghost { background: transparent; color: var(--fg); border-color: var(--line); }
 .btn-ghost:hover { border-color: var(--fg); }
 .btn-light { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
@@ -647,10 +648,13 @@ legend { font-weight: 600; margin-bottom: 0.6rem; padding: 0; }
 
 /* ------------------------------------------------------------ coffee payment */
 
-dialog.pay { width: min(460px, 100% - 1.5rem); padding: 0; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); }
+dialog.pay { width: min(460px, 100% - 1.5rem); max-height: calc(100dvh - 1.5rem); padding: 0; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55); }
 dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes pay-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
-.pay form { display: grid; }
+/* Header and the Pay bar stay put; only the middle scrolls, so Pay is always on screen. */
+.pay form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 1.5rem); }
+.pay-scroll { overflow-y: auto; overscroll-behavior: contain; }
+.pay-foot { border-top: 1px solid var(--line); background: var(--surface); }
 .pay-head { display: flex; align-items: center; gap: 1rem; padding: 1.4rem 1.6rem; background: var(--ink); color: var(--on-ink); }
 .pay-head h2 { font-size: 1.5rem; margin: 0 0 0.15rem; color: var(--on-ink); }
 .pay-head p { margin: 0; color: var(--on-ink-muted); font-size: 0.95rem; }
@@ -662,13 +666,18 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pay fieldset + fieldset { margin-top: 1.1rem; }
 .pay-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
 .pay-tile, .pay-switch label { margin: 0; }
-.pay-tile-other { grid-column: 1 / -1; }
-.pay-custom label { margin-top: 0.8rem; }
-.pay-anon { display: flex; gap: 0.7rem; align-items: flex-start; margin: 1.1rem 0 0; padding: 0.8rem 0.9rem; border-radius: 12px; border: 1px solid var(--line); font-weight: 400; cursor: pointer; }
-.pay-anon input { width: 1.2rem; height: 1.2rem; min-height: 0; flex: none; margin: 0.15rem 0 0; accent-color: var(--accent); }
-.pay-anon span { font-size: 0.9rem; color: var(--muted); }
-.pay-anon b { display: block; color: var(--fg); font-weight: 650; }
-.pay-anon:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+.pay-own label { margin: 0.9rem 0 0.35rem; font-weight: 600; font-size: 0.95rem; }
+.pay-kes { position: relative; }
+.pay-kes span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-weight: 650; color: var(--muted); pointer-events: none; }
+.pay-kes input { padding-left: 3.2rem; font-weight: 650; }
+.pay-kes input[aria-invalid="true"] { border-color: var(--danger); }
+.pay-amount-hint { margin: 0.35rem 0 0; font-size: 0.85rem; }
+.pay-amount-hint.is-error { color: var(--danger); font-weight: 600; }
+.pay-receipt { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px dashed var(--line); }
+.pay-receipt .pay-email label { margin-top: 0; }
+.pay-anon { display: flex; gap: 0.6rem; align-items: center; margin: 0.8rem 0 0; font-weight: 500; font-size: 0.95rem; cursor: pointer; }
+.pay-anon input { width: 1.15rem; height: 1.15rem; min-height: 0; flex: none; margin: 0; accent-color: var(--accent); }
+
 .pay input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .pay-tile span { display: grid; place-items: center; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); font-weight: 650; font-size: 0.95rem; cursor: pointer; white-space: nowrap; }
 .pay-tile span:hover { border-color: var(--fg); }
@@ -685,8 +694,41 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pay-wait .loader-mark { width: 110px; margin-bottom: 0.8rem; }
 .pay-wait h3 { margin: 0; font-size: 1.4rem; }
 .pay-wait p { margin: 0; max-width: 32ch; }
-.pay .dialog-actions { padding: 1.2rem 1.6rem 0; margin-top: 0.4rem; }
-.pay-secure { margin: 0; padding: 0.9rem 1.6rem 1.3rem; font-size: 0.85rem; text-align: right; }
+.pay-body { padding-bottom: 1.2rem; }
+.pay .dialog-actions { padding: 0.9rem 1.6rem 0; margin-top: 0; }
+.pay-secure { margin: 0; padding: 0.5rem 1.6rem 0.9rem; font-size: 0.8rem; text-align: right; }
+@media (max-height: 720px), (max-width: 480px) {
+  .pay-head { padding: 0.9rem 1.2rem; }
+  .pay-head p { display: none; }
+  .pay-mark { width: 44px; padding: 6px; }
+  .pay-body { padding-inline: 1.2rem; }
+  .pay .dialog-actions { padding-inline: 1.2rem; }
+  .pay-secure { padding-inline: 1.2rem; }
+}
+
+/* ------------------------------------------------------------ floating coffee */
+
+.coffee-fab {
+  position: fixed; z-index: 50; left: clamp(1rem, 2.5vw, 1.75rem); bottom: clamp(1rem, 2.5vw, 1.75rem);
+  display: flex; align-items: center; height: 60px; min-width: 60px; padding: 0; border: 0; border-radius: 999px;
+  background: #5B3A29; color: #FFF7EA; cursor: pointer; overflow: hidden;
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.5);
+}
+.coffee-cup { width: 60px; height: 60px; flex: none; padding: 11px; overflow: visible; }
+.coffee-cup .cup { fill: #F3E3C3; }
+.coffee-cup .cup-handle, .coffee-cup .cup-saucer { fill: none; stroke: #F3E3C3; stroke-width: 3.2; stroke-linecap: round; }
+.coffee-cup .steam { fill: none; stroke: #FFF7EA; stroke-width: 2.4; stroke-linecap: round; opacity: 0; animation: steam 2.6s ease-in-out infinite; }
+.coffee-cup .s2 { animation-delay: 0.8s; }
+.coffee-cup .s3 { animation-delay: 1.6s; }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(5px); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-7px); }
+}
+/* The words slide out on hover or keyboard focus; the cup alone otherwise. */
+.coffee-fab-label { max-width: 0; white-space: nowrap; font: 650 0.95rem var(--body); transition: max-width 0.35s ease, padding 0.35s ease; }
+.coffee-fab:hover .coffee-fab-label, .coffee-fab:focus-visible .coffee-fab-label { max-width: 11rem; padding-right: 1.2rem; }
+.coffee-fab:hover .cup { fill: #FFFFFF; }
 
 .notfound { min-height: 50vh; }
 

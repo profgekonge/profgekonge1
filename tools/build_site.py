@@ -286,53 +286,69 @@ def footer(root, cta=True):
   </div>
   <button class="wa-fab" type="button" aria-expanded="false" aria-controls="wa-panel" aria-label="Contact me on WhatsApp">{WA_ICON}</button>
 </div>
+<button class="coffee-fab" type="button" data-open="coffee" aria-label="Buy me a coffee">
+  <svg class="coffee-cup" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <path class="steam s1" d="M17 17c-2.5-3 2.5-5 0-9"/><path class="steam s2" d="M23 17c-2.5-3 2.5-5 0-9"/><path class="steam s3" d="M29 17c-2.5-3 2.5-5 0-9"/>
+    <path class="cup" d="M10 21h26v8a11 11 0 0 1-11 11h-4A11 11 0 0 1 10 29z"/>
+    <path class="cup-handle" d="M36 24h2.5a5 5 0 0 1 0 10H35"/>
+    <path class="cup-saucer" d="M7 43.5h32"/>
+  </svg>
+  <span class="coffee-fab-label" aria-hidden="true">Buy me a coffee</span>
+</button>
 <dialog id="coffee" class="pay" aria-labelledby="coffee-h" data-anon-email="{c.EMAIL.replace("@", "+coffee@")}">
   <form method="dialog" novalidate>
     <div class="pay-head">
       {fold("pay-mark")}
       <div><h2 id="coffee-h">Buy me a coffee</h2><p>Thank you for keeping the free apps free.</p></div>
     </div>
-    <div class="pay-body">
-      <fieldset class="pay-amounts">
-        <legend>Amount</legend>
-        <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}"{" checked" if a == 250 else ""}><span>KES {a:,}</span></label>' for a in (100, 250, 500, 1000))}<label class="pay-tile pay-tile-other"><input type="radio" name="pay-amount" value="custom"><span>Other amount</span></label></div>
-        <div class="pay-custom" hidden>
-          <label for="coffee-custom">Your amount in KES</label>
-          <input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="For example 300">
+    <div class="pay-scroll">
+      <div class="pay-body">
+        <fieldset class="pay-amounts">
+          <legend>Amount</legend>
+          <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}"{" checked" if a == 250 else ""}><span>KES {a:,}</span></label>' for a in (100, 250, 500, 1000))}</div>
+          <div class="pay-own">
+            <label for="coffee-custom">Or choose your own amount</label>
+            <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
+            <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
+          </div>
+        </fieldset>
+        <fieldset class="pay-methods">
+          <legend>Pay with</legend>
+          <div class="pay-switch">
+            <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
+            <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+          </div>
+        </fieldset>
+        <div class="pay-panel" data-panel="mpesa">
+          <label for="coffee-phone">M-Pesa phone number</label>
+          <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" aria-describedby="phone-hint">
+          <p class="pay-hint" id="phone-hint">The PIN prompt comes to this phone.</p>
         </div>
-      </fieldset>
-      <fieldset class="pay-methods">
-        <legend>Pay with</legend>
-        <div class="pay-switch">
-          <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
-          <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+        <div class="pay-panel" data-panel="card" hidden>
+          <p class="pay-hint">You type your card on Paystack's secure page, then come straight back here.</p>
         </div>
-      </fieldset>
-      <div class="pay-panel" data-panel="mpesa">
-        <label for="coffee-phone">M-Pesa phone number</label>
-        <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678">
-        <p class="pay-hint">You get a prompt on this phone. Enter your M-Pesa PIN to finish.</p>
+        <div class="pay-receipt">
+          <div class="pay-email">
+            <label for="coffee-email">Email for your receipt</label>
+            <input id="coffee-email" type="email" autocomplete="email" required>
+          </div>
+          <label class="pay-anon"><input id="coffee-anon" type="checkbox"><span>Give anonymously, with no email or receipt</span></label>
+        </div>
+        <p class="coffee-error" role="alert" hidden></p>
       </div>
-      <div class="pay-panel" data-panel="card" hidden>
-        <p class="pay-hint">You enter your card on Paystack's secure page, then come straight back here.</p>
+      <div class="pay-wait" hidden>
+        {fold("loader-mark")}
+        <h3>Check your phone</h3>
+        <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
       </div>
-      <label class="pay-anon"><input id="coffee-anon" type="checkbox"><span><b>Give anonymously</b> No email and no receipt, and I never ask your name.</span></label>
-      <div class="pay-email">
-        <label for="coffee-email">Email, for your receipt</label>
-        <input id="coffee-email" type="email" autocomplete="email" required>
+    </div>
+    <div class="pay-foot">
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
+        <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
       </div>
-      <p class="coffee-error" role="alert" hidden></p>
+      <p class="pay-secure">Payments are processed by Paystack.</p>
     </div>
-    <div class="pay-wait" hidden>
-      {fold("loader-mark")}
-      <h3>Check your phone</h3>
-      <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
-    </div>
-    <div class="dialog-actions">
-      <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
-      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
-    </div>
-    <p class="pay-secure">Payments are processed by Paystack.</p>
   </form>
 </dialog>
 </body>
@@ -906,8 +922,7 @@ def page_success():
           <div><dt>Paid by</dt><dd data-r="paid_by"></dd></div>
         </dl>
       </article>
-      <p class="thanks-error" role="alert" hidden></p>
-      <p class="hero-actions"><button class="btn" type="button" data-receipt-download>Download receipt (PDF)</button><a class="btn btn-ghost" href="./">Back to the site</a></p>
+      <p class="hero-actions"><a class="btn" data-receipt-link href="#" target="_blank" rel="noopener">Open receipt (PDF)</a><a class="btn btn-ghost" href="./">Back to the site</a></p>
     </div>
     <div class="thanks-state" data-state="unknown" hidden>
       <h1>We couldn't confirm this payment yet</h1>

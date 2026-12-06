@@ -262,28 +262,8 @@
       });
     };
     document.querySelector("[data-receipt-retry]").addEventListener("click", function () { checkPayment(1); });
-    var dlBtn = document.querySelector("[data-receipt-download]");
-    var dlError = document.querySelector(".thanks-error");
-    dlBtn.addEventListener("click", function () {
-      dlBtn.disabled = true;
-      dlError.hidden = true;
-      fetch(PAY_API + "/receipt.pdf?reference=" + encodeURIComponent(payRef)).then(function (r) {
-        if (!r.ok) throw new Error();
-        return r.blob();
-      }).then(function (blob) {
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = payRef + ".pdf";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-      }).catch(function () {
-        dlError.textContent = "The receipt didn't download. Try again in a moment.";
-        dlError.hidden = false;
-      }).then(function () { dlBtn.disabled = false; });
-    });
+    // The PDF opens in a new tab straight from the payment server
+    document.querySelector("[data-receipt-link]").href = PAY_API + "/receipt.pdf?reference=" + encodeURIComponent(payRef);
     checkPayment(4);
   }
 
@@ -329,33 +309,51 @@
     showError("");
     payBtn.disabled = false;
   }
-  var customBox = dialog.querySelector(".pay-custom");
+  // Amount: one of the four tiles, or whatever is typed in the KES box (typing clears the tiles).
   var customInput = document.getElementById("coffee-custom");
+  var amountHint = document.getElementById("amount-hint");
+  var HINT = amountHint.textContent;
+  function customKes() {
+    var raw = customInput.value.trim();
+    if (!raw) return { empty: true, kes: 0 };
+    var v = Number(raw);
+    if (!Number.isInteger(v)) return { kes: 0, msg: "Use a whole number of shillings." };
+    if (v < 10) return { kes: 0, msg: "The smallest amount is KES 10." };
+    if (v > 150000) return { kes: 0, msg: "The largest amount is KES 150,000." };
+    return { kes: v };
+  }
   function amountKes() {
-    if (picked("pay-amount") !== "custom") return parseInt(picked("pay-amount"), 10);
-    var v = Number(customInput.value);
-    return Number.isInteger(v) && v >= 10 && v <= 150000 ? v : 0;
+    var tile = picked("pay-amount");
+    return tile ? parseInt(tile, 10) : customKes().kes;
   }
   function syncForm() {
     var method = picked("pay-method");
-    var custom = picked("pay-amount") === "custom";
-    if (customBox.hidden === custom) {
-      customBox.hidden = !custom;
-      if (custom) customInput.focus();
-    }
     dialog.querySelectorAll("[data-panel]").forEach(function (panel) {
       panel.hidden = panel.getAttribute("data-panel") !== method;
     });
+    var own = customKes();
+    amountHint.textContent = own.msg || HINT;
+    amountHint.classList.toggle("is-error", Boolean(own.msg));
+    customInput.setAttribute("aria-invalid", String(Boolean(own.msg)));
     var kes = amountKes();
     payBtn.textContent = kes ? "Pay KES " + kes.toLocaleString("en-KE") : "Pay";
+    payBtn.disabled = !kes;
   }
+  customInput.addEventListener("input", function () {
+    if (customInput.value.trim()) {
+      form.querySelectorAll('input[name="pay-amount"]').forEach(function (r) { r.checked = false; });
+    }
+    syncForm();
+  });
+  form.querySelectorAll('input[name="pay-amount"]').forEach(function (r) {
+    r.addEventListener("change", function () { customInput.value = ""; syncForm(); });
+  });
   // Anonymous: no email asked for. Paystack still needs one, so the server (or, for the card
   // popup, the page) uses the owner's receipt address and marks the gift anonymous.
   var anon = document.getElementById("coffee-anon");
   var emailBox = dialog.querySelector(".pay-email");
   anon.addEventListener("change", function () { emailBox.hidden = anon.checked; });
   form.addEventListener("change", syncForm);
-  customInput.addEventListener("input", syncForm);
 
   // 0712 345 678, 712345678, +254 712 345 678 and 254712345678 all become 254712345678
   function mpesaNumber(raw) {
@@ -455,7 +453,7 @@
     e.preventDefault(); // Cancel is type="button", so every submit (button or Enter) means pay
     var email = document.getElementById("coffee-email").value.trim();
     var amount = amountKes();
-    if (!amount) { customInput.focus(); return showError("Enter a whole amount from KES 10 to KES 150,000."); }
+    if (!amount) { customInput.focus(); return; } // the hint under the KES box says what's wrong
     var method = picked("pay-method");
     var phone = "";
     if (method === "mpesa") {

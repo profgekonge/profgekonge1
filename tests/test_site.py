@@ -561,12 +561,34 @@ class PaymentDialogTests(unittest.TestCase):
         self.assertEqual(methods, ["card", "mpesa"])
         self.assertTrue(p.attr("input", id="coffee-phone", type="tel"))
         amounts = [a["value"] for a in p.attr("input", name="pay-amount")]
-        self.assertEqual(len(amounts), 5)
-        self.assertIn("custom", amounts)
+        self.assertEqual(amounts, ["100", "250", "500", "1000"])
         custom = p.attr("input", id="coffee-custom")
         self.assertEqual(custom[0].get("type"), "number")
         self.assertEqual(custom[0].get("min"), "10")
+        self.assertEqual(custom[0].get("aria-describedby"), "amount-hint")
+        self.assertIn("amount-hint", p.ids)
         self.assertIn("coffee-email", p.ids)
+
+    def test_pay_button_stays_in_view(self):
+        p = load("index.html")
+        dialog = p.text.split('<dialog id="coffee"')[1].split("</dialog>")[0]
+        self.assertIn('class="pay-scroll"', dialog)
+        self.assertIn('class="pay-foot"', dialog)
+        self.assertLess(dialog.index('class="pay-scroll"'), dialog.index('class="pay-foot"'))
+        css = read("assets/css/site.css")
+        self.assertIn("max-height: calc(100dvh", css)
+        self.assertIn(".pay-scroll { overflow-y: auto", css)
+
+    def test_floating_coffee_button(self):
+        for name in list(PAGES) + ["404.html"]:
+            with self.subTest(page=name):
+                p = load(name)
+                fab = [b for b in p.attr("button") if "coffee-fab" in (b.get("class") or "").split()]
+                self.assertEqual(len(fab), 1)
+                self.assertEqual(fab[0].get("data-open"), "coffee")
+                self.assertIn("coffee", fab[0].get("aria-label", "").lower())
+                self.assertIn('class="steam', p.text)
+        self.assertIn("@keyframes steam", read("assets/css/site.css"))
 
     def test_mpesa_never_opens_paystack_popup(self):
         js = read("assets/js/site.js")
@@ -662,10 +684,13 @@ class SiteFileTests(unittest.TestCase):
         p = load("success-page.html")
         self.assertEqual(p.meta.get("robots"), "noindex")
         self.assertIn("receipt", p.ids)
-        self.assertTrue([b for b in p.attr("button") if "data-receipt-download" in b])
+        link = [a for a in p.attr("a") if "data-receipt-link" in a]
+        self.assertEqual(len(link), 1)
+        self.assertEqual(link[0].get("target"), "_blank")  # the receipt opens in a new tab
+        self.assertIn("noopener", link[0].get("rel", ""))
         self.assertTrue([s for s in p.attr("svg") if "logo" in (s.get("class") or "").split()])
         js = read("assets/js/site.js")
-        for needle in ("/receipt?reference=", "/receipt.pdf?reference=", "URL.createObjectURL"):
+        for needle in ("/receipt?reference=", "/receipt.pdf?reference=", "data-receipt-link"):
             self.assertIn(needle, js)
         self.assertNotIn("success-page", read("sitemap.xml"))
 

@@ -144,53 +144,69 @@
   </div>
   <button class="wa-fab" type="button" aria-expanded="false" aria-controls="wa-panel" aria-label="Contact me on WhatsApp"><svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.42.25-.69.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.88 9.89m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg></button>
 </div>
+<button class="coffee-fab" type="button" data-open="coffee" aria-label="Buy me a coffee">
+  <svg class="coffee-cup" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <path class="steam s1" d="M17 17c-2.5-3 2.5-5 0-9"/><path class="steam s2" d="M23 17c-2.5-3 2.5-5 0-9"/><path class="steam s3" d="M29 17c-2.5-3 2.5-5 0-9"/>
+    <path class="cup" d="M10 21h26v8a11 11 0 0 1-11 11h-4A11 11 0 0 1 10 29z"/>
+    <path class="cup-handle" d="M36 24h2.5a5 5 0 0 1 0 10H35"/>
+    <path class="cup-saucer" d="M7 43.5h32"/>
+  </svg>
+  <span class="coffee-fab-label" aria-hidden="true">Buy me a coffee</span>
+</button>
 <dialog id="coffee" class="pay" aria-labelledby="coffee-h" data-anon-email="fidgek2+coffee@gmail.com">
   <form method="dialog" novalidate>
     <div class="pay-head">
       <div class="fold pay-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
       <div><h2 id="coffee-h">Buy me a coffee</h2><p>Thank you for keeping the free apps free.</p></div>
     </div>
-    <div class="pay-body">
-      <fieldset class="pay-amounts">
-        <legend>Amount</legend>
-        <div class="pay-tiles"><label class="pay-tile"><input type="radio" name="pay-amount" value="100"><span>KES 100</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="250" checked><span>KES 250</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="500"><span>KES 500</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="1000"><span>KES 1,000</span></label><label class="pay-tile pay-tile-other"><input type="radio" name="pay-amount" value="custom"><span>Other amount</span></label></div>
-        <div class="pay-custom" hidden>
-          <label for="coffee-custom">Your amount in KES</label>
-          <input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="For example 300">
+    <div class="pay-scroll">
+      <div class="pay-body">
+        <fieldset class="pay-amounts">
+          <legend>Amount</legend>
+          <div class="pay-tiles"><label class="pay-tile"><input type="radio" name="pay-amount" value="100"><span>KES 100</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="250" checked><span>KES 250</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="500"><span>KES 500</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="1000"><span>KES 1,000</span></label></div>
+          <div class="pay-own">
+            <label for="coffee-custom">Or choose your own amount</label>
+            <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
+            <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
+          </div>
+        </fieldset>
+        <fieldset class="pay-methods">
+          <legend>Pay with</legend>
+          <div class="pay-switch">
+            <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
+            <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+          </div>
+        </fieldset>
+        <div class="pay-panel" data-panel="mpesa">
+          <label for="coffee-phone">M-Pesa phone number</label>
+          <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" aria-describedby="phone-hint">
+          <p class="pay-hint" id="phone-hint">The PIN prompt comes to this phone.</p>
         </div>
-      </fieldset>
-      <fieldset class="pay-methods">
-        <legend>Pay with</legend>
-        <div class="pay-switch">
-          <label><input type="radio" name="pay-method" value="mpesa" checked><span>M-Pesa</span></label>
-          <label><input type="radio" name="pay-method" value="card"><span>Card</span></label>
+        <div class="pay-panel" data-panel="card" hidden>
+          <p class="pay-hint">You type your card on Paystack's secure page, then come straight back here.</p>
         </div>
-      </fieldset>
-      <div class="pay-panel" data-panel="mpesa">
-        <label for="coffee-phone">M-Pesa phone number</label>
-        <input id="coffee-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678">
-        <p class="pay-hint">You get a prompt on this phone. Enter your M-Pesa PIN to finish.</p>
+        <div class="pay-receipt">
+          <div class="pay-email">
+            <label for="coffee-email">Email for your receipt</label>
+            <input id="coffee-email" type="email" autocomplete="email" required>
+          </div>
+          <label class="pay-anon"><input id="coffee-anon" type="checkbox"><span>Give anonymously, with no email or receipt</span></label>
+        </div>
+        <p class="coffee-error" role="alert" hidden></p>
       </div>
-      <div class="pay-panel" data-panel="card" hidden>
-        <p class="pay-hint">You enter your card on Paystack's secure page, then come straight back here.</p>
+      <div class="pay-wait" hidden>
+        <div class="fold loader-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
+        <h3>Check your phone</h3>
+        <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
       </div>
-      <label class="pay-anon"><input id="coffee-anon" type="checkbox"><span><b>Give anonymously</b> No email and no receipt, and I never ask your name.</span></label>
-      <div class="pay-email">
-        <label for="coffee-email">Email, for your receipt</label>
-        <input id="coffee-email" type="email" autocomplete="email" required>
+    </div>
+    <div class="pay-foot">
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
+        <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
       </div>
-      <p class="coffee-error" role="alert" hidden></p>
+      <p class="pay-secure">Payments are processed by Paystack.</p>
     </div>
-    <div class="pay-wait" hidden>
-      <div class="fold loader-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
-      <h3>Check your phone</h3>
-      <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
-    </div>
-    <div class="dialog-actions">
-      <button class="btn btn-ghost" type="button" value="cancel" data-close>Cancel</button>
-      <button class="btn" id="coffee-pay" type="submit" value="pay">Pay KES 250</button>
-    </div>
-    <p class="pay-secure">Payments are processed by Paystack.</p>
   </form>
 </dialog>
 </body>

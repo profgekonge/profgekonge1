@@ -75,6 +75,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+/* Decorations (skewed backdrops, slide-in reveals) may reach past the screen edge. Clip them
+   so phones never get a sideways-scrolling page, which would push the floating buttons off
+   screen. clip (unlike hidden) keeps the sticky header and the About logo float working. */
+html { overflow-x: hidden; }
+main { overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
@@ -621,7 +626,7 @@ legend { font-weight: 600; margin-bottom: 0.6rem; padding: 0; }
 
 /* ------------------------------------------------------------ floating WhatsApp */
 
-.wa-float { position: fixed; z-index: 50; right: clamp(1rem, 2.5vw, 1.75rem); bottom: clamp(1rem, 2.5vw, 1.75rem); display: grid; justify-items: end; gap: 0.8rem; }
+.wa-float { position: fixed; z-index: 50; right: max(clamp(1rem, 2.5vw, 1.75rem), env(safe-area-inset-right)); bottom: max(clamp(1rem, 2.5vw, 1.75rem), env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: 0.8rem; }
 .wa-fab {
   position: relative; width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer;
   display: grid; place-items: center; background: var(--accent); color: var(--on-accent);

@@ -229,7 +229,7 @@
   //   GET  {PAY_API}/status?reference=...                        -> {status: "success"|"pending"|"failed", message}
   //   POST {PAY_API}/card    {amount, email}                      -> {authorization_url}
   // The server is pay-worker/worker.js (a Cloudflare Worker). Paste its URL into PAY_API once it is deployed.
-  var PAY_API = "";
+  var PAY_API = "https://prof-coffee-pay.profgekonge.workers.dev";
   var PAYSTACK_KEY = "pk_live_8a364e85699350340d7651891a6d8afe5f922957"; // a pk_ key is public by design
   var dialog = document.getElementById("coffee");
   var openers = document.querySelectorAll('[data-open="coffee"]');

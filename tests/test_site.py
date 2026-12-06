@@ -584,6 +584,9 @@ class PaymentDialogTests(unittest.TestCase):
         self.assertNotIn("sk_live", w)
         self.assertIn("main = ", read("pay-worker/wrangler.toml"))
 
+    def test_payments_go_through_the_worker(self):
+        self.assertIn('var PAY_API = "https://prof-coffee-pay.profgekonge.workers.dev"', read("assets/js/site.js"))
+
     def test_can_give_anonymously(self):
         p = load("index.html")
         anon = p.attr("input", id="coffee-anon")

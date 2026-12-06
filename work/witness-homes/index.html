@@ -26,9 +26,8 @@
 <link rel="icon" href="../../assets/img/favicon.ico" sizes="48x48">
 <link rel="icon" href="../../assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="preload" href="../../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/css/site.css">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})(document.documentElement)</script>
 <script src="../../assets/js/site.js" defer></script>
@@ -65,7 +64,7 @@
     </div>
   </header>
   <div class="wrap case-grid">
-    <figure class="case-visual"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>not public yet</span></div><img src="../../assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" decoding="async"></div></figure>
+    <figure class="case-visual"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>not public yet</span></div><img src="../../assets/img/shot-witness.webp" srcset="../../assets/img/shot-witness-480w.webp 480w, ../../assets/img/shot-witness-800w.webp 800w, ../../assets/img/shot-witness.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" decoding="async"></div></figure>
     <dl class="facts"><div><dt>Status</dt><dd><span class="pill pill-soon">Launching soon</span></dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Role</dt><dd>Design and development</dd></div><div><dt>Built with</dt><dd><ul><li>Django 5.2</li><li>Python</li><li>JavaScript</li></ul></dd></div></dl>
     <div class="case-body">
       <h2>The problem</h2>

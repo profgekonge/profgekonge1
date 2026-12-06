@@ -316,9 +316,14 @@ class HomeTests(unittest.TestCase):
         self.assertGreaterEqual(len(slides), 5)
         for img in slides:
             self.assertTrue(img.get("alt"))
-            self.assertTrue(img["src"].startswith("assets/img/shot-"))
-        self.assertFalse([i for i in slides if i.get("loading") == "lazy"])  # hidden slides must still load
+            self.assertTrue((img.get("src") or img.get("data-src", "")).startswith("assets/img/shot-"))
+            self.assertTrue(img.get("srcset") or img.get("data-srcset"))  # phones get a small copy
+        self.assertFalse([i for i in slides if i.get("loading") == "lazy"])  # stacked slides are all "in view"
+        self.assertTrue(slides[0].get("src"))  # only the first slide loads with the page
+        self.assertFalse([i for i in slides[1:] if i.get("src")])  # site.js swaps data-src in after load
         self.assertEqual(slides[0].get("fetchpriority"), "high")
+        for n in ("bricolage-grotesque-latin.woff2", "instrument-sans-latin.woff2"):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", "fonts", n)))
         toggle = [b for b in self.p.attr("button") if "data-carousel-toggle" in b]
         self.assertEqual(len(toggle), 1)  # moving content needs a pause control
         self.assertEqual(toggle[0].get("aria-pressed"), "false")

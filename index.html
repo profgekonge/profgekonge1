@@ -26,9 +26,8 @@
 <link rel="icon" href="assets/img/favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})(document.documentElement)</script>
 <script src="assets/js/site.js" defer></script>
@@ -57,7 +56,7 @@
 </header>
 <main id="main">
 <section class="hero" aria-labelledby="hero-h" data-carousel>
-  <div class="hero-stage"><img class="hero-slide is-active" src="assets/img/shot-isp.webp" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" data-name="Vumakua ISP Billing" data-href="work/vumakua-isp/" fetchpriority="high" decoding="async"><img class="hero-slide" src="assets/img/shot-drdrive.webp" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" data-name="Dr Drive" data-href="work/dr-drive/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-shopkit.webp" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" data-name="ShopKit" data-href="work/shopkit/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" data-name="Witness Homes Agencies" data-href="work/witness-homes/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-assessments.webp" width="1200" height="723" alt="The Vumakua quiz and assessment home page for teachers and recruiters" data-name="Vumakua Assessments" data-href="work/vumakua-assessments/" fetchpriority="low" decoding="async"><img class="hero-slide" src="assets/img/shot-labs.webp" width="1200" height="750" alt="A Vumakua Labs projectile experiment with angle and speed sliders" data-name="Vumakua Labs" data-href="work/vumakua-labs/" fetchpriority="low" decoding="async">
+  <div class="hero-stage"><img class="hero-slide is-active" src="assets/img/shot-isp.webp" srcset="assets/img/shot-isp-480w.webp 480w, assets/img/shot-isp-800w.webp 800w, assets/img/shot-isp.webp 1200w" sizes="100vw" fetchpriority="high" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" data-name="Vumakua ISP Billing" data-href="work/vumakua-isp/" decoding="async"><img class="hero-slide" data-src="assets/img/shot-drdrive.webp" data-srcset="assets/img/shot-drdrive-480w.webp 480w, assets/img/shot-drdrive-800w.webp 800w, assets/img/shot-drdrive.webp 1200w" sizes="100vw" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" data-name="Dr Drive" data-href="work/dr-drive/" decoding="async"><img class="hero-slide" data-src="assets/img/shot-shopkit.webp" data-srcset="assets/img/shot-shopkit-480w.webp 480w, assets/img/shot-shopkit-800w.webp 800w, assets/img/shot-shopkit.webp 1200w" sizes="100vw" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" data-name="ShopKit" data-href="work/shopkit/" decoding="async"><img class="hero-slide" data-src="assets/img/shot-witness.webp" data-srcset="assets/img/shot-witness-480w.webp 480w, assets/img/shot-witness-800w.webp 800w, assets/img/shot-witness.webp 1200w" sizes="100vw" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" data-name="Witness Homes Agencies" data-href="work/witness-homes/" decoding="async"><img class="hero-slide" data-src="assets/img/shot-assessments.webp" data-srcset="assets/img/shot-assessments-480w.webp 480w, assets/img/shot-assessments-800w.webp 800w, assets/img/shot-assessments.webp 1200w" sizes="100vw" width="1200" height="723" alt="The Vumakua quiz and assessment home page for teachers and recruiters" data-name="Vumakua Assessments" data-href="work/vumakua-assessments/" decoding="async"><img class="hero-slide" data-src="assets/img/shot-labs.webp" data-srcset="assets/img/shot-labs-480w.webp 480w, assets/img/shot-labs-800w.webp 800w, assets/img/shot-labs.webp 1200w" sizes="100vw" width="1200" height="750" alt="A Vumakua Labs projectile experiment with angle and speed sliders" data-name="Vumakua Labs" data-href="work/vumakua-labs/" decoding="async">
     <div class="hero-mark" aria-hidden="true"><div class="fold "><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div></div>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
@@ -92,7 +91,7 @@
       <p>Products I run, and systems I built for clients. <a href="work/">All 28 projects</a></p>
     </div>
     <article class="slab reveal">
-  <a class="slab-visual" href="work/vumakua-isp/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>isp.vumakua.com</span></div><img src="assets/img/shot-isp.webp" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" loading="lazy" decoding="async"></div></a>
+  <a class="slab-visual" href="work/vumakua-isp/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>isp.vumakua.com</span></div><img src="assets/img/shot-isp.webp" srcset="assets/img/shot-isp-480w.webp 480w, assets/img/shot-isp-800w.webp 800w, assets/img/shot-isp.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" loading="lazy" decoding="async"></div></a>
   <div class="slab-text">
     <span class="pill pill-live">Live</span>
     <h3><a href="work/vumakua-isp/">Vumakua ISP Billing</a></h3>
@@ -101,7 +100,7 @@
     <a class="more" href="work/vumakua-isp/">Read the case study<span class="visually-hidden">: Vumakua ISP Billing</span></a>
   </div>
 </article><article class="slab reveal slab-flip">
-  <a class="slab-visual" href="work/dr-drive/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>drdrive.vumakua.com</span></div><img src="assets/img/shot-drdrive.webp" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" loading="lazy" decoding="async"></div></a>
+  <a class="slab-visual" href="work/dr-drive/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>drdrive.vumakua.com</span></div><img src="assets/img/shot-drdrive.webp" srcset="assets/img/shot-drdrive-480w.webp 480w, assets/img/shot-drdrive-800w.webp 800w, assets/img/shot-drdrive.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" loading="lazy" decoding="async"></div></a>
   <div class="slab-text">
     <span class="pill pill-live">Live</span>
     <h3><a href="work/dr-drive/">Dr Drive</a></h3>
@@ -110,7 +109,7 @@
     <a class="more" href="work/dr-drive/">Read the case study<span class="visually-hidden">: Dr Drive</span></a>
   </div>
 </article><article class="slab reveal">
-  <a class="slab-visual" href="work/shopkit/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>shopkit.co.ke</span></div><img src="assets/img/shot-shopkit.webp" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" loading="lazy" decoding="async"></div></a>
+  <a class="slab-visual" href="work/shopkit/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>shopkit.co.ke</span></div><img src="assets/img/shot-shopkit.webp" srcset="assets/img/shot-shopkit-480w.webp 480w, assets/img/shot-shopkit-800w.webp 800w, assets/img/shot-shopkit.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" loading="lazy" decoding="async"></div></a>
   <div class="slab-text">
     <span class="pill pill-live">Live</span>
     <h3><a href="work/shopkit/">ShopKit</a></h3>
@@ -119,7 +118,7 @@
     <a class="more" href="work/shopkit/">Read the case study<span class="visually-hidden">: ShopKit</span></a>
   </div>
 </article><article class="slab reveal slab-flip">
-  <a class="slab-visual" href="work/witness-homes/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>not public yet</span></div><img src="assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" loading="lazy" decoding="async"></div></a>
+  <a class="slab-visual" href="work/witness-homes/" tabindex="-1" aria-hidden="true"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>not public yet</span></div><img src="assets/img/shot-witness.webp" srcset="assets/img/shot-witness-480w.webp 480w, assets/img/shot-witness-800w.webp 800w, assets/img/shot-witness.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" loading="lazy" decoding="async"></div></a>
   <div class="slab-text">
     <span class="pill pill-soon">Launching soon</span>
     <h3><a href="work/witness-homes/">Witness Homes Agencies</a></h3>

@@ -32,6 +32,20 @@ def size(name):
         return im.size
 
 
+SHOT_SIZES = "(max-width: 900px) 100vw, 60vw"
+
+
+def srcset(src, root, sizes=SHOT_SIZES, attr="srcset"):
+    """srcset/sizes for a screenshot that has small copies (tools/build_images.py --variants), else ""."""
+    base = src.rsplit(".", 1)[0]
+    parts = [f"{root}assets/img/{base}-{w}w.webp {w}w" for w in (480, 800)
+             if os.path.exists(os.path.join(ROOT, "assets", "img", f"{base}-{w}w.webp"))]
+    if not parts:
+        return ""
+    parts.append(f"{root}assets/img/{src} {size(src)[0]}w")
+    return f' {attr}="{", ".join(parts)}" sizes="{sizes}"'
+
+
 def domain(url):
     return urlparse(url).netloc
 
@@ -140,7 +154,7 @@ def visual(case, root, frame=True, eager=False):
     if case.get("shot"):
         src, alt = case["shot"]
         w, h = size(src)
-        body = (f'<img src="{root}assets/img/{src}" width="{w}" height="{h}" alt="{e(alt)}"'
+        body = (f'<img src="{root}assets/img/{src}"{srcset(src, root)} width="{w}" height="{h}" alt="{e(alt)}"'
                 f'{"" if eager else " loading=\"lazy\""} decoding="async">')
     else:
         kind = "confidential" if case.get("confidential") else case["cover"]
@@ -200,9 +214,8 @@ def head(*, title, desc, path, root, jsonld, noindex=False):
 <link rel="icon" href="{root}assets/img/favicon.ico" sizes="48x48">
 <link rel="icon" href="{root}assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="{root}assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="preload" href="{root}assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/css/site.css">
 <script>(function(d){{d.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}}catch(e){{}}}})(document.documentElement)</script>
 <script src="{root}assets/js/site.js" defer></script>
@@ -526,11 +539,16 @@ def page_home():
         x = case_by(slug)
         src, alt = x["shot"]
         w, h = size(src)
-        # not lazy: hidden slides would never load, and they are small
-        lazy = ' fetchpriority="low"' if n else ' fetchpriority="high"'
+        # Only the first slide loads with the page. The hidden ones carry data-src and site.js
+        # swaps it in once the page has loaded (or as soon as a slide is shown), so they never
+        # compete with the first paint. loading="lazy" would not help: stacked slides are all in view.
+        if n == 0:
+            img_src = f'src="assets/img/{src}"{srcset(src, root, "100vw")} fetchpriority="high"'
+        else:
+            img_src = f'data-src="assets/img/{src}"{srcset(src, root, "100vw", "data-srcset")}'
         active = " is-active" if n == 0 else ""
-        slides.append(f'<img class="hero-slide{active}" src="assets/img/{src}" width="{w}" height="{h}" alt="{e(alt)}"'
-                      f' data-name="{e(x["name"])}" data-href="work/{slug}/"{lazy} decoding="async">')
+        slides.append(f'<img class="hero-slide{active}" {img_src} width="{w}" height="{h}" alt="{e(alt)}"'
+                      f' data-name="{e(x["name"])}" data-href="work/{slug}/" decoding="async">')
         dots.append(f'<button type="button" data-slide="{n}" aria-label="Show {e(x["name"])}"'
                     f'{" aria-current=\"true\"" if n == 0 else ""}></button>')
     first = case_by(HERO_SLIDES[0])

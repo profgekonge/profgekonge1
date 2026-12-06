@@ -85,10 +85,18 @@
     var toggle = hero.querySelector("[data-carousel-toggle]");
     var mark = reduceMotion ? null : hero.querySelector(".hero-mark");
     var current = 0, timer = null, paused = reduceMotion;
+    // Hidden slides wait in data-src/data-srcset so they don't slow the first paint
+    var load = function (img) {
+      if (img.hasAttribute("data-srcset")) { img.srcset = img.getAttribute("data-srcset"); img.removeAttribute("data-srcset"); }
+      if (img.hasAttribute("data-src")) { img.src = img.getAttribute("data-src"); img.removeAttribute("data-src"); }
+    };
+    var loadAll = function () { slides.forEach(load); };
+    if (document.readyState === "complete") loadAll(); else window.addEventListener("load", loadAll);
     var show = function (n) {
       slides[current].classList.remove("is-active");
       dots[current].removeAttribute("aria-current");
       current = (n + slides.length) % slides.length;
+      load(slides[current]);
       slides[current].classList.add("is-active");
       if (mark) {
         mark.classList.remove("is-folding");

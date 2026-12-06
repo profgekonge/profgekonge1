@@ -1,11 +1,13 @@
 """Dev-only: regenerate assets/img from local source images. Needs Pillow.
 
 python tools/build_images.py <projects_dir> <sources_dir> [homegym_photo.webp]
+python tools/build_images.py --variants    # only the 480w/800w copies of the screenshots
 
 <sources_dir> holds mark-full.png (the logo on a transparent background) and
 shots/*.png (1440x900 screenshots of the live or locally running projects).
 """
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -39,6 +41,20 @@ def shot(src, name, crop_top=0, width=1200):
         im = im.crop((0, crop_top, im.width, im.height))
     im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     save_webp(im, name, 78)
+    variants(name)
+
+
+# smaller copies of every screenshot, so phones are not sent the 1200px original (see srcset in build_site)
+VARIANT_WIDTHS = (480, 800)
+
+
+def variants(name):
+    im = Image.open(os.path.join(OUT, name)).convert("RGB")
+    base = name.rsplit(".", 1)[0]
+    for w in VARIANT_WIDTHS:
+        if w < im.width:
+            small = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+            save_webp(small, f"{base}-{w}w.webp", 78)
 
 
 def logo_layers(mark_path):
@@ -143,4 +159,9 @@ def main(projects, sources, homegym=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    if sys.argv[1:] == ["--variants"]:  # only remake the small copies from the screenshots already in assets/img
+        for n in sorted(os.listdir(OUT)):
+            if n.startswith("shot-") and n.endswith(".webp") and not re.search(r"-\d+w\.webp$", n):
+                variants(n)
+    else:
+        main(*sys.argv[1:4])

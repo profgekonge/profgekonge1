@@ -26,9 +26,8 @@
 <link rel="icon" href="../assets/img/favicon.ico" sizes="48x48">
 <link rel="icon" href="../assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/site.css">
 <script>(function(d){d.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})(document.documentElement)</script>
 <script src="../assets/js/site.js" defer></script>
@@ -68,19 +67,19 @@
     <p class="filter-count" aria-live="polite"></p>
     <ul class="rows"><li class="row reveal" data-groups="platform">
   <a href="vumakua-isp/">
-    <span class="row-thumb"><img src="../assets/img/shot-isp.webp" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-isp.webp" srcset="../assets/img/shot-isp-480w.webp 480w, ../assets/img/shot-isp-800w.webp 800w, ../assets/img/shot-isp.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="The Vumakua ISP Billing home page with monthly plans from KES 500" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>Vumakua ISP Billing</b><span>Wi-Fi billing for MikroTik internet providers. Customers pay by M-Pesa and the money lands in the provider&#x27;s own Paybill.</span></span>
     <span class="row-meta"><span class="pill pill-live">Live</span><span class="year">2026</span></span>
   </a>
 </li><li class="row reveal" data-groups="platform">
   <a href="vumakua-assessments/">
-    <span class="row-thumb"><img src="../assets/img/shot-assessments.webp" width="1200" height="723" alt="The Vumakua quiz and assessment home page for teachers and recruiters" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-assessments.webp" srcset="../assets/img/shot-assessments-480w.webp 480w, ../assets/img/shot-assessments-800w.webp 800w, ../assets/img/shot-assessments.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="723" alt="The Vumakua quiz and assessment home page for teachers and recruiters" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>Vumakua Assessments</b><span>Online tests for schools and employers: timed exams, automatic marking and remote proctoring.</span></span>
     <span class="row-meta"><span class="pill pill-live">Live</span><span class="year">2025</span></span>
   </a>
 </li><li class="row reveal" data-groups="platform">
   <a href="shopkit/">
-    <span class="row-thumb"><img src="../assets/img/shot-shopkit.webp" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-shopkit.webp" srcset="../assets/img/shot-shopkit-480w.webp 480w, ../assets/img/shot-shopkit-800w.webp 800w, ../assets/img/shot-shopkit.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="The ShopKit home page: cloud POS and inventory software for your shop" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>ShopKit</b><span>Point of sale and stock control for Kenyan shops, including gas cylinder dealers. Runs on any phone or computer.</span></span>
     <span class="row-meta"><span class="pill pill-live">Live</span><span class="year">2025</span></span>
   </a>
@@ -92,7 +91,7 @@
   </a>
 </li><li class="row reveal" data-groups="client">
   <a href="witness-homes/">
-    <span class="row-thumb"><img src="../assets/img/shot-witness.webp" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-witness.webp" srcset="../assets/img/shot-witness-480w.webp 480w, ../assets/img/shot-witness-800w.webp 800w, ../assets/img/shot-witness.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="Witness Homes home page: houses, land and plots in Kisii, verified before you buy or rent" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>Witness Homes Agencies</b><span>A real-estate site for a Kisii agency: verified houses, land and plots, with viewings booked online.</span></span>
     <span class="row-meta"><span class="pill pill-soon">Launching soon</span><span class="year">2026</span></span>
   </a>
@@ -104,19 +103,19 @@
   </a>
 </li><li class="row reveal" data-groups="building">
   <a href="pharmxchange/">
-    <span class="row-thumb"><img src="../assets/img/shot-pharmxchange.webp" width="1200" height="800" alt="PharmXchange landing page concept: a pharmacist in front of medicine shelves" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-pharmxchange.webp" srcset="../assets/img/shot-pharmxchange-480w.webp 480w, ../assets/img/shot-pharmxchange-800w.webp 800w, ../assets/img/shot-pharmxchange.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="800" alt="PharmXchange landing page concept: a pharmacist in front of medicine shelves" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>PharmXchange</b><span>Helps pharmacies find a home for medicines that are close to expiry, instead of throwing them away.</span></span>
     <span class="row-meta"><span class="pill pill-building">Student prototype</span><span class="year">2026</span></span>
   </a>
 </li><li class="row reveal" data-groups="platform">
   <a href="vumakua-labs/">
-    <span class="row-thumb"><img src="../assets/img/shot-labs.webp" width="1200" height="750" alt="A Vumakua Labs projectile experiment with angle and speed sliders" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-labs.webp" srcset="../assets/img/shot-labs-480w.webp 480w, ../assets/img/shot-labs-800w.webp 800w, ../assets/img/shot-labs.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="A Vumakua Labs projectile experiment with angle and speed sliders" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>Vumakua Labs</b><span>Physics you learn by running the experiment: predict, test, find the formula, then solve real problems.</span></span>
     <span class="row-meta"><span class="pill pill-live">Live</span><span class="year">2026</span></span>
   </a>
 </li><li class="row reveal" data-groups="platform">
   <a href="dr-drive/">
-    <span class="row-thumb"><img src="../assets/img/shot-drdrive.webp" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-drdrive.webp" srcset="../assets/img/shot-drdrive-480w.webp 480w, ../assets/img/shot-drdrive-800w.webp 800w, ../assets/img/shot-drdrive.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="A Dr Drive exam level: the Model Town Board with the four-lane roundabout, GPS route and examiner panel" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>Dr Drive</b><span>Practise the Model Town Board before your NTSA driving test: drive a car around the board in your browser while an examiner marks you.</span></span>
     <span class="row-meta"><span class="pill pill-live">Live</span><span class="year">2026</span></span>
   </a>
@@ -134,7 +133,7 @@
   </a>
 </li><li class="row reveal" data-groups="client">
   <a href="espenenza/">
-    <span class="row-thumb"><img src="../assets/img/shot-espenenza.webp" width="1200" height="750" alt="The Espenenza home page: transforming ideas into digital reality" loading="lazy" decoding="async"></span>
+    <span class="row-thumb"><img src="../assets/img/shot-espenenza.webp" srcset="../assets/img/shot-espenenza-480w.webp 480w, ../assets/img/shot-espenenza-800w.webp 800w, ../assets/img/shot-espenenza.webp 1200w" sizes="(max-width: 900px) 100vw, 60vw" width="1200" height="750" alt="The Espenenza home page: transforming ideas into digital reality" loading="lazy" decoding="async"></span>
     <span class="row-body"><b>Espenenza</b><span>A software studio for websites, business systems and mobile apps, where clients can book a project.</span></span>
     <span class="row-meta"><span class="pill pill-live">Live</span><span class="year">2026</span></span>
   </a>

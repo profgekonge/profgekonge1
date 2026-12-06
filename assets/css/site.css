@@ -690,6 +690,27 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 .notfound { min-height: 50vh; }
 
+/* ------------------------------------------------------------ payment success + receipt */
+
+.thanks { min-height: 60vh; }
+.thanks-wrap { max-width: 620px; }
+.thanks-state[data-state="checking"] { display: grid; justify-items: start; }
+.thanks-state .loader-mark { width: 120px; margin-bottom: 1.5rem; }
+.receipt-card { margin: 2rem 0 1rem; border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: 0 30px 60px -40px rgba(35, 31, 32, 0.5); border: 1px solid var(--line); }
+.receipt-head { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; background: var(--ink); color: var(--on-ink); }
+.receipt-head .logo { width: 58px; height: auto; padding: 8px 7px; border-radius: 12px; background: #F3F6F2; flex: none; }
+.receipt-head .logo-ink { fill: #231F20; }
+.receipt-head h2 { font-size: 1.3rem; margin: 0; color: var(--on-ink); }
+.receipt-head p { margin: 0; font-size: 0.9rem; color: var(--on-ink-muted); }
+.receipt-stamp { margin-left: auto; padding: 0.25rem 0.8rem; border: 2px solid currentColor; border-radius: 8px; font: 700 0.95rem var(--body); transform: rotate(-6deg); }
+.receipt-amount { margin: 0; padding: 1.4rem 1.4rem 0.4rem; font: 700 clamp(2rem, 5vw, 2.6rem)/1 var(--display); letter-spacing: -0.02em; }
+.receipt-rows { margin: 0; padding: 0.6rem 1.4rem 1.2rem; }
+.receipt-rows > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.receipt-rows dt { color: var(--muted); }
+.receipt-rows dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.thanks-error { color: var(--danger); font-weight: 600; }
+@media (max-width: 480px) { .receipt-rows > div { grid-template-columns: 1fr; gap: 0.1rem; } }
+
 /* ------------------------------------------------------------ small screens */
 
 @media (max-width: 900px) {

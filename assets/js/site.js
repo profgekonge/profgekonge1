@@ -3,6 +3,8 @@
   var doc = document.documentElement;
   // Pages live at different depths; <html data-root="../"> says how to reach the site root.
   var ROOT = doc.getAttribute("data-root") || "";
+  // Payment server (pay-worker/): holds the Paystack secret key, sends M-Pesa prompts, makes receipts.
+  var PAY_API = "https://prof-coffee-pay.profgekonge.workers.dev";
   doc.classList.add("js");
 
   // Central loader: lift it once the page and its images are in, but keep it up long
@@ -221,6 +223,70 @@
     });
   }
 
+  // Success page: show Paystack's verified record and offer the PDF receipt
+  var receiptCard = document.getElementById("receipt");
+  if (receiptCard) {
+    var params = new URLSearchParams(window.location.search);
+    var payRef = (params.get("reference") || params.get("trxref") || "").trim();
+    var states = document.querySelectorAll(".thanks-state");
+    var showState = function (name) {
+      states.forEach(function (el) { el.hidden = el.getAttribute("data-state") !== name; });
+    };
+    var fill = function (key, value) {
+      document.querySelectorAll('[data-r="' + key + '"]').forEach(function (el) { el.textContent = value; });
+    };
+    var checkPayment = function (tries) {
+      showState("checking");
+      if (!payRef) { fill("why", "This page needs a payment reference. Open it from the payment dialog."); return showState("unknown"); }
+      fetch(PAY_API + "/receipt?reference=" + encodeURIComponent(payRef)).then(function (r) {
+        return r.json().then(function (data) { return { ok: r.ok, data: data }; });
+      }).then(function (res) {
+        if (!res.ok) {
+          // A card payment can take a few seconds to show as complete
+          if (tries > 1) return setTimeout(function () { checkPayment(tries - 1); }, 3000);
+          if (res.data.message) fill("why", res.data.message + " If you just paid, wait a minute and check again.");
+          return showState("unknown");
+        }
+        var d = res.data;
+        fill("amount", d.currency + " " + Number(d.amount).toLocaleString("en-KE", { minimumFractionDigits: 2 }));
+        fill("reference", d.reference);
+        fill("date", new Date(d.paid_at).toLocaleString("en-KE", { dateStyle: "long", timeStyle: "short" }));
+        fill("method", d.method + (d.account ? " " + d.account : ""));
+        fill("mpesa_receipt", d.mpesa_receipt);
+        fill("paid_by", d.paid_by);
+        document.querySelector('[data-row="mpesa"]').hidden = !d.mpesa_receipt;
+        showState("paid");
+      }).catch(function () {
+        fill("why", "Couldn't reach the payment server. Check your connection and try again.");
+        showState("unknown");
+      });
+    };
+    document.querySelector("[data-receipt-retry]").addEventListener("click", function () { checkPayment(1); });
+    var dlBtn = document.querySelector("[data-receipt-download]");
+    var dlError = document.querySelector(".thanks-error");
+    dlBtn.addEventListener("click", function () {
+      dlBtn.disabled = true;
+      dlError.hidden = true;
+      fetch(PAY_API + "/receipt.pdf?reference=" + encodeURIComponent(payRef)).then(function (r) {
+        if (!r.ok) throw new Error();
+        return r.blob();
+      }).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = payRef + ".pdf";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      }).catch(function () {
+        dlError.textContent = "The receipt didn't download. Try again in a moment.";
+        dlError.hidden = false;
+      }).then(function () { dlBtn.disabled = false; });
+    });
+    checkPayment(4);
+  }
+
   // Buy me a coffee, in our own dialog: M-Pesa sends a PIN prompt to the phone, card goes to
   // Paystack's hosted page. Both need a small server that holds the Paystack secret key
   // (the same calls as Vumakua ISP: POST /charge with mobile_money, and transaction/initialize).
@@ -229,7 +295,6 @@
   //   GET  {PAY_API}/status?reference=...                        -> {status: "success"|"pending"|"failed", message}
   //   POST {PAY_API}/card    {amount, email}                      -> {authorization_url}
   // The server is pay-worker/worker.js (a Cloudflare Worker). Paste its URL into PAY_API once it is deployed.
-  var PAY_API = "https://prof-coffee-pay.profgekonge.workers.dev";
   var PAYSTACK_KEY = "pk_live_8a364e85699350340d7651891a6d8afe5f922957"; // a pk_ key is public by design
   var dialog = document.getElementById("coffee");
   var openers = document.querySelectorAll('[data-open="coffee"]');
@@ -358,7 +423,7 @@
           currency: "KES",
           channels: ["card"],
           metadata: { purpose: "coffee", anonymous: Boolean(anonymous) },
-          ref: "coffee_" + Date.now() + "_" + Math.random().toString(36).slice(2, 11),
+          ref: "COFFEE-" + Math.random().toString(16).slice(2, 8).toUpperCase(),
           label: "Buy Coffee for Prof Gekonge1",
           callback: function (response) { succeed(response.reference); },
           onClose: function () { payBtn.disabled = false; }

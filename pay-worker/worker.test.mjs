@@ -22,7 +22,7 @@ test("M-Pesa sends an STK prompt through /charge, no popup", async () => {
   const data = await res.json();
   assert.equal(res.status, 200);
   assert.equal(data.status, "pending");
-  assert.match(data.reference, /^coffee_/);
+  assert.match(data.reference, /^COFFEE-[0-9A-F]{6}$/);
   assert.equal(calls[0].url, "https://api.paystack.co/charge");
   assert.deepEqual(calls[0].body.mobile_money, { phone: "+254712345678", provider: "mpesa" });
   assert.equal(calls[0].body.amount, 30000);
@@ -49,9 +49,9 @@ test("bad phone numbers never reach Paystack", async () => {
 test("status maps Paystack verify results", async () => {
   for (const [state, want] of [["success", "success"], ["failed", "failed"], ["abandoned", "pending"], ["ongoing", "pending"]]) {
     mockPaystack(() => ({ status: true, data: { status: state } }));
-    const res = await worker.fetch(new Request("https://w.example/status?reference=coffee_1_ab", { headers: { Origin: ORIGIN } }), env);
+    const res = await worker.fetch(new Request("https://w.example/status?reference=COFFEE-98DA80", { headers: { Origin: ORIGIN } }), env);
     assert.equal((await res.json()).status, want, state);
-    assert.equal(calls[0].url, "https://api.paystack.co/transaction/verify/coffee_1_ab");
+    assert.equal(calls[0].url, "https://api.paystack.co/transaction/verify/COFFEE-98DA80");
   }
 });
 
@@ -86,4 +86,50 @@ test("browser preflight gets 204 with CORS headers", async () => {
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   assert.match(res.headers.get("Access-Control-Allow-Headers"), /Content-Type/i);
+});
+
+const PAID = {
+  status: "success", reference: "COFFEE-98DA80", amount: 30000, currency: "KES", paid_at: "2026-12-06T09:15:00.000Z",
+  channel: "mobile_money", receipt_number: "tlk4ab12cd",
+  authorization: { mobile_money_number: "254712345678" },
+  customer: { email: "jane@example.com" }, metadata: { purpose: "coffee", anonymous: false },
+};
+const get = (path) => new Request("https://w.example" + path, { headers: { Origin: ORIGIN } });
+
+test("receipt details come from Paystack's verified record", async () => {
+  mockPaystack(() => ({ status: true, data: PAID }));
+  const res = await worker.fetch(get("/receipt?reference=COFFEE-98DA80"), env);
+  const r = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(calls[0].url, "https://api.paystack.co/transaction/verify/COFFEE-98DA80");
+  assert.equal(r.reference, "COFFEE-98DA80");
+  assert.equal(r.amount, 300);
+  assert.equal(r.method, "M-Pesa");
+  assert.equal(r.mpesa_receipt, "TLK4AB12CD");
+  assert.equal(r.paid_by, "ja••@example.com");          // masked, never the full email
+  assert.equal(r.account, "+254 7•• ••• 678");            // masked phone
+});
+
+test("anonymous receipts name nobody", async () => {
+  mockPaystack(() => ({ status: true, data: { ...PAID, metadata: { anonymous: true } } }));
+  const r = await (await worker.fetch(get("/receipt?reference=COFFEE-98DA80"), env)).json();
+  assert.equal(r.paid_by, "Anonymous");
+});
+
+test("receipt PDF is a real PDF", async () => {
+  mockPaystack(() => ({ status: true, data: PAID }));
+  const res = await worker.fetch(get("/receipt.pdf?reference=COFFEE-98DA80"), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Content-Type"), "application/pdf");
+  assert.match(res.headers.get("Content-Disposition"), /COFFEE-98DA80\.pdf/);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
+});
+
+test("no receipt for unpaid or foreign payments", async () => {
+  mockPaystack(() => ({ status: true, data: { ...PAID, status: "abandoned" } }));
+  assert.equal((await worker.fetch(get("/receipt?reference=COFFEE-98DA80"), env)).status, 404);
+  mockPaystack(() => ({ status: true, data: PAID }));
+  assert.equal((await worker.fetch(get("/receipt?reference=ISP-123"), env)).status, 400);
+  assert.equal(calls.length, 0);
 });

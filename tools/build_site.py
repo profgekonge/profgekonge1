@@ -877,6 +877,50 @@ def page_404():
     return "404.html", out
 
 
+def page_success():
+    """Where payments land. The browser asks the payment Worker for Paystack's verified record."""
+    root = ""
+    desc = ("Thank you for buying Fidelis Gekonge a coffee. Your payment is checked with Paystack, and you can "
+            "download a PDF receipt for it here.")
+    out = head(title="Thank you for the coffee | Fidelis Gekonge", desc=desc, path="success-page.html", root=root,
+               jsonld=[], noindex=True)
+    out += header(root)
+    out += f"""<section class="page-head thanks">
+  <div class="wrap thanks-wrap">
+    <div class="thanks-state" data-state="checking">
+      {fold("loader-mark")}
+      <h1>Checking your payment</h1>
+      <p class="lede">Confirming it with Paystack. This takes a moment.</p>
+    </div>
+    <div class="thanks-state" data-state="paid" hidden>
+      <h1>Thank you for the coffee</h1>
+      <p class="lede">Your payment went through. Keep the receipt below for your records.</p>
+      <article class="receipt-card" id="receipt" aria-labelledby="receipt-h">
+        <header class="receipt-head">{logo()}<div><h2 id="receipt-h">Payment receipt</h2><p>Fidelis Gekonge (Prof Gekonge1)</p></div><span class="receipt-stamp">Paid</span></header>
+        <p class="receipt-amount" data-r="amount"></p>
+        <dl class="receipt-rows">
+          <div><dt>Receipt number</dt><dd data-r="reference"></dd></div>
+          <div><dt>Date</dt><dd data-r="date"></dd></div>
+          <div><dt>Paid with</dt><dd data-r="method"></dd></div>
+          <div data-row="mpesa"><dt>M-Pesa code</dt><dd data-r="mpesa_receipt"></dd></div>
+          <div><dt>Paid by</dt><dd data-r="paid_by"></dd></div>
+        </dl>
+      </article>
+      <p class="thanks-error" role="alert" hidden></p>
+      <p class="hero-actions"><button class="btn" type="button" data-receipt-download>Download receipt (PDF)</button><a class="btn btn-ghost" href="./">Back to the site</a></p>
+    </div>
+    <div class="thanks-state" data-state="unknown" hidden>
+      <h1>We couldn't confirm this payment yet</h1>
+      <p class="lede" data-r="why">Paystack has no completed payment with this reference yet. If you just paid, wait a minute and check again.</p>
+      <p class="hero-actions"><button class="btn" type="button" data-receipt-retry>Check again</button><a class="btn btn-ghost" href="./">Back to the site</a></p>
+    </div>
+  </div>
+</section>
+"""
+    out += footer(root, cta=False)
+    return "success-page.html", out
+
+
 def sitemap(paths):
     urls = "".join(f"  <url><loc>{c.SITE}{p}</loc></url>\n" for p in paths)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
@@ -885,14 +929,14 @@ def sitemap(paths):
 def build():
     with open(os.path.join(ROOT, "tools", "downloads.json"), encoding="utf-8") as f:
         links = json.load(f)
-    pages = [page_home(), page_work(), page_apps(), page_research(), page_about(), page_contact(), page_404()]
+    pages = [page_home(), page_work(), page_apps(), page_research(), page_about(), page_contact(), page_404(), page_success()]
     pages += [page_case(i) for i in range(len(c.CASES))]
     for rel, text in pages:
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(sd.apply_downloads(text, links))
-    listed = [rel[:-len("index.html")] for rel, _ in pages if rel != "404.html"]
+    listed = [rel[:-len("index.html")] for rel, _ in pages if rel not in ("404.html", "success-page.html")]
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
         f.write(sitemap(listed))
     print(f"built {len(pages)} pages")

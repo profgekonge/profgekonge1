@@ -104,7 +104,7 @@ def all_html():
     found = []
     for p in glob.glob(os.path.join(ROOT, "**", "*.html"), recursive=True):
         rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
-        if not rel.startswith(("Game Template/", ".superpowers/")) and rel not in LEGACY:
+        if not rel.startswith(("Game Template/", ".superpowers/")) and "node_modules/" not in rel and rel not in LEGACY:
             found.append(rel)
     return found
 
@@ -657,6 +657,17 @@ class SiteFileTests(unittest.TestCase):
                 ref = a.get(key) or ""
                 if ref and not urlparse(ref).scheme and not ref.startswith("#"):
                     self.assertTrue(ref.startswith(BASE_PATH), ref)  # 404 is served at any depth
+
+    def test_success_page_shows_verified_receipt(self):
+        p = load("success-page.html")
+        self.assertEqual(p.meta.get("robots"), "noindex")
+        self.assertIn("receipt", p.ids)
+        self.assertTrue([b for b in p.attr("button") if "data-receipt-download" in b])
+        self.assertTrue([s for s in p.attr("svg") if "logo" in (s.get("class") or "").split()])
+        js = read("assets/js/site.js")
+        for needle in ("/receipt?reference=", "/receipt.pdf?reference=", "URL.createObjectURL"):
+            self.assertIn(needle, js)
+        self.assertNotIn("success-page", read("sitemap.xml"))
 
     def test_success_page_is_about_coffee(self):
         text = read("success-page.html")

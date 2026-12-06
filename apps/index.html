@@ -163,12 +163,15 @@
     <div class="pay-scroll">
       <div class="pay-body">
         <fieldset class="pay-amounts">
-          <legend>Amount</legend>
-          <div class="pay-tiles"><label class="pay-tile"><input type="radio" name="pay-amount" value="100"><span>KES 100</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="250" checked><span>KES 250</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="500"><span>KES 500</span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="1000"><span>KES 1,000</span></label></div>
+          <legend>Pick a coffee</legend>
+          <div class="pay-tiles"><label class="pay-tile"><input type="radio" name="pay-amount" value="100" data-drink="Espresso"><span><svg class="cup-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><clipPath id="cup-espresso"><path d="M15 23h18v5a9 9 0 0 1-9 9h0a9 9 0 0 1-9-9z"/></clipPath></defs><g clip-path="url(#cup-espresso)"><g class="brew"><rect class="coffee" x="0" y="23" width="48" height="25"/></g></g><path class="cup-line" d="M15 23h18v5a9 9 0 0 1-9 9h0a9 9 0 0 1-9-9z"/><path class="cup-line" d="M33 26h2.2a3.2 3.2 0 0 1 0 6.4H32.5"/><path class="cup-line" d="M10 41h28"/></svg><b>Espresso</b><small>KES 100</small></span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="250" data-drink="Cappuccino" checked><span><svg class="cup-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><clipPath id="cup-cappuccino"><path d="M9 15h28v9a14 14 0 0 1-14 14h0A14 14 0 0 1 9 24z"/></clipPath></defs><g clip-path="url(#cup-cappuccino)"><g class="brew"><rect class="coffee" x="0" y="15" width="48" height="33"/><rect class="foam" x="0" y="15" width="48" height="4"/></g></g><path class="cup-line" d="M9 15h28v9a14 14 0 0 1-14 14h0A14 14 0 0 1 9 24z"/><path class="cup-line" d="M37 19h2.5a5.5 5.5 0 0 1 0 11H36"/><path class="cup-line" d="M5 43h36"/></svg><b>Cappuccino</b><small>KES 250</small></span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="500" data-drink="Large latte"><span><svg class="cup-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><clipPath id="cup-latte"><path d="M14 4h20l-2.6 38H16.6z"/></clipPath></defs><g clip-path="url(#cup-latte)"><g class="brew"><rect class="coffee" x="0" y="4" width="48" height="44"/><rect class="foam" x="0" y="4" width="48" height="4"/></g></g><path class="cup-line" d="M14 4h20l-2.6 38H16.6z"/></svg><b>Large latte</b><small>KES 500</small></span></label><label class="pay-tile"><input type="radio" name="pay-amount" value="1000" data-drink="Coffee for the team"><span><svg class="cup-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><clipPath id="cup-team"><path d="M6 11h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM27 11h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM6 29h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM27 29h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/></clipPath></defs><g clip-path="url(#cup-team)"><g class="brew"><rect class="coffee" x="0" y="11" width="48" height="37"/></g></g><path class="cup-line" d="M6 11h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM27 11h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM6 29h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM27 29h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/></svg><b>Coffee for the team</b><small>KES 1,000</small></span></label></div>
           <div class="pay-own">
-            <label for="coffee-custom">Or choose your own amount</label>
-            <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
-            <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
+            <svg class="own-cup" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><clipPath id="cup-own"><path d="M12 14h34v26a14 14 0 0 1-14 14h-6A14 14 0 0 1 12 40z"/></clipPath></defs><ellipse class="spill puddle" cx="29" cy="60" rx="22" ry="2.6"/><g clip-path="url(#cup-own)"><g class="brew"><rect class="coffee" x="0" y="14" width="64" height="40"/><rect class="foam" x="0" y="14" width="64" height="3"/></g></g><path class="spill crest" d="M11 15c1-5 7-6 10-3c3-5 10-5 13-1c3-4 10-3 12 3z"/><path class="spill drip d1" d="M12.5 15v10"/><path class="spill drip d2" d="M45.5 15v16"/><circle class="spill splash s1" cx="18" cy="6" r="1.7"/><circle class="spill splash s2" cx="30" cy="3" r="1.3"/><circle class="spill splash s3" cx="41" cy="6.5" r="1.5"/><path class="cup-line" d="M12 14h34v26a14 14 0 0 1-14 14h-6A14 14 0 0 1 12 40z"/><path class="cup-line" d="M46 22h3.5a8 8 0 0 1 0 16H46"/></svg>
+            <div class="pay-own-field">
+              <label for="coffee-custom">Or pour your own amount</label>
+              <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
+              <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
+            </div>
           </div>
         </fieldset>
         <fieldset class="pay-methods">
@@ -196,9 +199,19 @@
         <p class="coffee-error" role="alert" hidden></p>
       </div>
       <div class="pay-wait" hidden>
-        <div class="fold loader-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div>
+        <div class="phone" aria-hidden="true"><div class="phone-screen"><div class="stk"><p class="stk-title">M-PESA</p><p class="stk-text">Pay <b data-stk-amount>KES 250</b> to Paystack for Prof Gekonge1?</p><p class="stk-text">Enter M-PESA PIN:</p><p class="stk-pin"><i></i><i></i><i></i><i></i></p><p class="stk-btns"><span>Cancel</span><span>Send</span></p></div></div></div>
         <h3>Check your phone</h3>
         <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
+        <div class="pay-clock"><span class="pay-clock-bar"></span></div>
+        <p class="pay-clock-text"><span data-countdown>2:00</span> left to enter your PIN</p>
+      </div>
+      <div class="pay-done" hidden>
+        <div class="done-cup" aria-hidden="true">
+          <svg class="done-steam" viewBox="0 0 120 60" focusable="false"><path class="steam s1" d="M38 56c-8-10 8-16 0-28s8-18 0-26"/><path class="steam s2" d="M60 56c-8-10 8-16 0-28s8-18 0-26"/><path class="steam s3" d="M82 56c-8-10 8-16 0-28s8-18 0-26"/></svg>
+          <div class="done-mug"><div class="fold done-mark"><svg class="logo fold-ink" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-ink" fill="#231F20" d="M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z"/></svg><svg class="logo fold-green" viewBox="0 0 720 455" aria-hidden="true" focusable="false"><path class="logo-green" fill="#0FA34C" d="M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z"/></svg></div></div>
+        </div>
+        <h3>Thank you</h3>
+        <p class="pay-done-text" aria-live="polite">Payment confirmed. Printing your receipt.</p>
       </div>
     </div>
     <div class="pay-foot">

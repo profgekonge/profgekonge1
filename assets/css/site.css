@@ -664,9 +664,10 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pay-body { padding: 1.3rem 1.6rem 0; }
 .pay legend { font-weight: 600; margin: 0 0 0.45rem; }
 .pay fieldset + fieldset { margin-top: 1.1rem; }
-.pay-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.pay-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
 .pay-tile, .pay-switch label { margin: 0; }
-.pay-own label { margin: 0.9rem 0 0.35rem; font-weight: 600; font-size: 0.95rem; }
+.pay-own { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0.9rem; align-items: end; margin-top: 1rem; }
+.pay-own label { margin: 0 0 0.35rem; font-weight: 600; font-size: 0.95rem; }
 .pay-kes { position: relative; }
 .pay-kes span { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); font-weight: 650; color: var(--muted); pointer-events: none; }
 .pay-kes input { padding-left: 3.2rem; font-weight: 650; }
@@ -679,9 +680,33 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pay-anon input { width: 1.15rem; height: 1.15rem; min-height: 0; flex: none; margin: 0; accent-color: var(--accent); }
 
 .pay input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pay-tile span { display: grid; place-items: center; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); font-weight: 650; font-size: 0.95rem; cursor: pointer; white-space: nowrap; }
-.pay-tile span:hover { border-color: var(--fg); }
-.pay-tile input:checked + span { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.pay-tile > span { display: grid; justify-items: center; align-content: start; gap: 0.1rem; height: 100%; padding: 0.55rem 0.3rem 0.6rem; border-radius: 14px; border: 1px solid var(--line); text-align: center; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.pay-tile > span:hover { border-color: var(--fg); }
+.pay-tile b { font-size: 0.84rem; line-height: 1.15; font-weight: 650; }
+.pay-tile small { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.pay-tile input:checked + span { background: color-mix(in srgb, #6B4226 10%, var(--surface)); border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.pay-tile input:checked + span small { color: var(--fg); }
+
+/* Drawn cups. The coffee sits below the cup until picked, then pours up. */
+.cup-art { width: 50px; height: 50px; margin-bottom: 0.15rem; overflow: visible; }
+.own-cup { width: 72px; height: 72px; overflow: visible; }
+.cup-art .cup-line, .own-cup .cup-line { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.own-cup .cup-line { stroke-width: 2.4; }
+.coffee { fill: #6B4226; }
+.foam { fill: #E9D3AE; }
+.brew { transform-box: fill-box; transform: translateY(100%); transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.pay-tile input:checked + span .brew { transform: none; }
+.own-cup .brew { transform: translateY(calc((1 - var(--level, 0)) * 100%)); transition-duration: 0.5s; }
+.own-cup .spill { fill: #6B4226; opacity: 0; transition: opacity 0.3s; }
+.own-cup .drip { fill: none; stroke: #6B4226; stroke-width: 3; stroke-linecap: round; transform-box: fill-box; transform-origin: top; }
+.own-cup.is-overflow .spill { opacity: 1; }
+.own-cup.is-overflow .drip { animation: drip 1.8s ease-in infinite; }
+.own-cup.is-overflow .d2 { animation-delay: 0.6s; }
+.own-cup.is-overflow .splash { animation: splash 1.5s ease-out infinite; }
+.own-cup.is-overflow .s2 { animation-delay: 0.4s; }
+.own-cup.is-overflow .s3 { animation-delay: 0.8s; }
+@keyframes drip { 0% { transform: scaleY(0.15); } 70% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0.2; } }
+@keyframes splash { 0% { transform: translateY(7px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
 .pay-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--soft); }
 .pay-switch span { display: grid; place-items: center; min-height: 44px; border-radius: 10px; font-weight: 650; cursor: pointer; }
 .pay-switch input:checked + span { background: var(--surface); box-shadow: 0 4px 14px -8px rgba(35, 31, 32, 0.6); }
@@ -690,10 +715,38 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .pay-panel label:first-child { margin-top: 1rem; }
 .pay-hint { font-size: 0.9rem; margin: 0.45rem 0 0; }
 .pay-panel[data-panel="card"] .pay-hint { margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: var(--soft); color: var(--fg); }
-.pay-wait { display: grid; justify-items: center; text-align: center; gap: 0.4rem; padding: 2.2rem 1.6rem 0.6rem; }
-.pay-wait .loader-mark { width: 110px; margin-bottom: 0.8rem; }
-.pay-wait h3 { margin: 0; font-size: 1.4rem; }
-.pay-wait p { margin: 0; max-width: 32ch; }
+.pay-wait, .pay-done { display: grid; justify-items: center; text-align: center; gap: 0.4rem; padding: 1.8rem 1.6rem 0.8rem; }
+.pay-wait h3, .pay-done h3 { margin: 0; font-size: 1.4rem; }
+.pay-wait p, .pay-done p { margin: 0; max-width: 32ch; }
+
+/* A drawn phone; the M-Pesa PIN prompt slides onto it once it has been sent */
+.phone { position: relative; width: 128px; height: 196px; margin-bottom: 0.8rem; padding: 12px 7px 9px; border-radius: 22px; background: #231F20; box-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #4A4446; }
+.phone::before { content: ""; position: absolute; top: 5px; left: 50%; width: 30px; height: 4px; border-radius: 4px; background: #4A4446; transform: translateX(-50%); }
+.phone-screen { display: grid; align-items: center; height: 100%; padding: 7px; border-radius: 14px; background: linear-gradient(160deg, #13B556, #08753A); overflow: hidden; }
+.stk { padding: 8px 8px 6px; border-radius: 8px; background: #FFFFFF; color: #231F20; text-align: left; font: 500 9px/1.3 var(--body); transform: translateY(150%); opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s; }
+.is-prompted .stk { transform: none; opacity: 1; }
+.pay-wait .stk p { margin: 0 0 4px; max-width: none; }
+.stk-title { font-weight: 800; color: #0A7D3A; letter-spacing: 0.04em; }
+.pay-wait .stk-pin { display: flex; gap: 4px; height: 11px; padding-bottom: 3px; border-bottom: 1px solid #231F20; }
+.stk-pin i { width: 6px; height: 6px; border-radius: 50%; background: #231F20; animation: pin 3s infinite; }
+.stk-pin i:nth-child(2) { animation-delay: 0.3s; }
+.stk-pin i:nth-child(3) { animation-delay: 0.6s; }
+.stk-pin i:nth-child(4) { animation-delay: 0.9s; }
+@keyframes pin { 0%, 12% { opacity: 0; } 18%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.pay-wait .stk-btns { display: flex; justify-content: space-between; margin: 6px 0 0; font-weight: 700; color: #0A7D3A; }
+.pay-clock { width: min(220px, 80%); height: 4px; margin-top: 0.5rem; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.pay-clock-bar { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 1s linear; }
+.pay-wait .pay-clock-text { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Paid: steam rises off a mug while the logo folds onto it */
+.done-cup { margin-bottom: 0.6rem; }
+.done-steam { display: block; width: 110px; margin: 0 auto -4px; overflow: visible; }
+.done-steam .steam { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; opacity: 0.7; animation: steam 2.6s ease-in-out infinite; }
+.done-steam .s2 { animation-delay: 0.8s; }
+.done-steam .s3 { animation-delay: 1.6s; }
+.done-mug { position: relative; width: 136px; height: 92px; padding: 16px 22px 0; border: 3px solid var(--fg); border-top-width: 4px; border-radius: 6px 6px 46px 46px; background: #FFFDF7; box-sizing: border-box; }
+.done-mug::after { content: ""; position: absolute; right: -24px; top: 14px; width: 22px; height: 36px; border: 3px solid var(--fg); border-left: 0; border-radius: 0 18px 18px 0; }
+.done-mark .logo-ink { fill: #231F20; }
 .pay-body { padding-bottom: 1.2rem; }
 .pay .dialog-actions { padding: 0.9rem 1.6rem 0; margin-top: 0; }
 .pay-secure { margin: 0; padding: 0.5rem 1.6rem 0.9rem; font-size: 0.8rem; text-align: right; }
@@ -735,23 +788,62 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 /* ------------------------------------------------------------ payment success + receipt */
 
 .thanks { min-height: 60vh; }
-.thanks-wrap { max-width: 620px; }
+.thanks-wrap { max-width: 1000px; }
 .thanks-state[data-state="checking"] { display: grid; justify-items: start; }
 .thanks-state .loader-mark { width: 120px; margin-bottom: 1.5rem; }
-.receipt-card { margin: 2rem 0 1rem; border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: 0 30px 60px -40px rgba(35, 31, 32, 0.5); border: 1px solid var(--line); }
-.receipt-head { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; background: var(--ink); color: var(--on-ink); }
-.receipt-head .logo { width: 58px; height: auto; padding: 8px 7px; border-radius: 12px; background: #F3F6F2; flex: none; }
-.receipt-head .logo-ink { fill: #231F20; }
-.receipt-head h2 { font-size: 1.3rem; margin: 0; color: var(--on-ink); }
-.receipt-head p { margin: 0; font-size: 0.9rem; color: var(--on-ink-muted); }
-.receipt-stamp { margin-left: auto; padding: 0.25rem 0.8rem; border: 2px solid currentColor; border-radius: 8px; font: 700 0.95rem var(--body); transform: rotate(-6deg); }
-.receipt-amount { margin: 0; padding: 1.4rem 1.4rem 0.4rem; font: 700 clamp(2rem, 5vw, 2.6rem)/1 var(--display); letter-spacing: -0.02em; }
-.receipt-rows { margin: 0; padding: 0.6rem 1.4rem 1.2rem; }
-.receipt-rows > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); }
-.receipt-rows dt { color: var(--muted); }
-.receipt-rows dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.thanks-state[data-state="paid"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
 .thanks-error { color: var(--danger); font-weight: 600; }
-@media (max-width: 480px) { .receipt-rows > div { grid-template-columns: 1fr; gap: 0.1rem; } }
+
+/* The receipt is a café till slip that prints out of a slot */
+.till { position: relative; }
+.till-slot { position: relative; z-index: 2; height: 18px; margin: 0 -12px; border-radius: 10px; background: linear-gradient(#4A4446, #231F20 60%); box-shadow: inset 0 -5px 0 #0D0C0C, 0 10px 18px -10px rgba(0, 0, 0, 0.6); }
+.till-out { margin: -9px -16px 0; padding: 0 16px 34px; overflow: hidden; filter: drop-shadow(0 16px 18px rgba(35, 31, 32, 0.22)); }
+.slip {
+  --paper: #FFFDF7; --rule: 1px dashed #8D857D;
+  position: relative; padding: 1.8rem 1.3rem 2.2rem; background: var(--paper); color: #231F20;
+  font: 400 0.86rem/1.55 "Courier New", Courier, ui-monospace, monospace;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  animation: print 2.8s steps(28, end) 0.3s both;
+}
+@keyframes print { from { transform: translateY(-100%); } to { transform: none; } }
+.slip::before { /* a coffee ring where the cup stood */
+  content: ""; position: absolute; top: 96px; right: -26px; width: 116px; height: 116px; border-radius: 50%; pointer-events: none;
+  border: 5px solid rgba(107, 66, 38, 0.1); box-shadow: 3px 2px 0 1px rgba(107, 66, 38, 0.05), inset 0 0 0 2px rgba(107, 66, 38, 0.05);
+}
+.slip-head { padding-bottom: 0.9rem; border-bottom: var(--rule); text-align: center; }
+.slip .logo { display: block; width: 62px; height: auto; margin: 0 auto 0.6rem; }
+.slip .logo-ink { fill: #231F20; }
+.slip-head h2 { margin: 0; font: 700 1.1rem/1.2 "Courier New", Courier, monospace; letter-spacing: 0.06em; text-transform: uppercase; color: #231F20; }
+.slip-head p { margin: 0.15rem 0 0; font-size: 0.8rem; }
+.slip-rows { margin: 0; padding: 0.7rem 0; border-bottom: var(--rule); }
+.slip-rows > div { display: flex; justify-content: space-between; gap: 1rem; }
+.slip-rows dt { color: #6B6660; }
+.slip-rows dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.slip-rows dd[data-r="reference"], .slip-rows dd[data-r="mpesa_receipt"] { font-weight: 700; }
+.slip-item { display: grid; margin: 0; padding: 0.7rem 0; border-bottom: var(--rule); }
+.slip-item span:first-child { font-weight: 700; }
+.slip-item span:last-child { justify-self: end; }
+.slip-total { display: flex; justify-content: space-between; margin: 0; padding: 0.55rem 0; border-bottom: var(--rule); font-size: 1.15rem; font-weight: 700; text-transform: uppercase; }
+.slip-stamp {
+  display: grid; grid-template-columns: auto auto; column-gap: 0.55rem; align-items: center; width: max-content;
+  margin: 1.5rem auto 0.6rem; padding: 0.35rem 0.95rem 0.4rem; border: 2.5px solid #0FA34C; border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px #0FA34C; color: #0FA34C; opacity: 0.85; transform: rotate(-8deg);
+}
+.slip-stamp .logo { grid-row: span 2; width: 36px; margin: 0; }
+.slip-stamp .logo-green, .slip-stamp .logo-ink { fill: #0FA34C; }
+.slip-stamp b { font-size: 1.75rem; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; }
+.slip-stamp small { font-size: 0.68rem; line-height: 1.2; }
+.slip-qr { margin: 1.1rem 0 0; text-align: center; }
+.slip-qr svg { display: block; width: 108px; height: 108px; margin: 0 auto 0.3rem; }
+.slip-qr path { fill: #231F20; }
+.slip-qr figcaption { font-size: 0.72rem; color: #6B6660; }
+.slip-barista { margin: 1rem 0 0.15rem; text-align: center; font-weight: 700; }
+.slip-thanks { margin: 0 auto; max-width: 24ch; text-align: center; font-size: 0.85rem; }
+@media (max-width: 760px) {
+  .thanks-state[data-state="paid"] { grid-template-columns: minmax(0, 1fr); }
+  .till { width: min(340px, 100%); }
+}
 
 /* ------------------------------------------------------------ small screens */
 
@@ -797,6 +889,8 @@ dialog.pay[open] { animation: pay-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .step::before { display: none; }
   .step legend { margin-left: 0; }
   .pay-tiles { grid-template-columns: 1fr 1fr; }
+  .pay-tile > span { grid-template-columns: auto 1fr; grid-template-rows: auto auto; justify-items: start; align-items: center; column-gap: 0.4rem; text-align: left; padding: 0.45rem 0.6rem; }
+  .pay-tile .cup-art { grid-row: span 2; width: 40px; height: 40px; margin: 0; }
   .pager a[rel="next"] { text-align: left; }
   .foot-grid { grid-template-columns: 1fr; }
   .app { padding: 1.3rem; }

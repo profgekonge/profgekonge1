@@ -1,7 +1,8 @@
-// Run: node --test pay-worker/
+// Run: node --test pay-worker/worker.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
+import { PDFDocument } from "pdf-lib";
 
 const env = { PAYSTACK_SECRET_KEY: "sk_test_x" };
 const ORIGIN = "https://profgekonge.github.io";
@@ -139,4 +140,24 @@ test("receipt PDF opens in the browser from a plain link", async () => {
   const res = await worker.fetch(new Request("https://w.example/receipt.pdf?reference=COFFEE-98DA80"), env); // no Origin: a link in a new tab
   assert.equal(res.status, 200);
   assert.match(res.headers.get("Content-Disposition"), /^inline; filename="COFFEE-98DA80\.pdf"/);
+});
+
+test("receipt names the drink and carries a QR back to its own page", async () => {
+  mockPaystack(() => ({ status: true, data: { ...PAID, amount: 25000 } }));
+  const r = await (await worker.fetch(get("/receipt?reference=COFFEE-98DA80"), env)).json();
+  assert.equal(r.item, "Cappuccino");
+  assert.ok(r.qr.size >= 21);
+  assert.match(r.qr.path, /^M\d+ \d+h1v1h-1z/);
+  mockPaystack(() => ({ status: true, data: { ...PAID, amount: 73000 } }));
+  const own = await (await worker.fetch(get("/receipt?reference=COFFEE-98DA80"), env)).json();
+  assert.equal(own.item, "Coffee, your size");
+});
+
+test("receipt PDF is a narrow till slip", async () => {
+  mockPaystack(() => ({ status: true, data: PAID }));
+  const res = await worker.fetch(get("/receipt.pdf?reference=COFFEE-98DA80"), env);
+  const pdf = await PDFDocument.load(new Uint8Array(await res.arrayBuffer()));
+  const { width, height } = pdf.getPage(0).getSize();
+  assert.equal(width, 226); // 80 mm till roll
+  assert.ok(height > width * 2);
 });

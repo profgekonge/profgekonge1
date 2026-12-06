@@ -242,6 +242,62 @@ def header(root, current=None):
 """
 
 
+# ------------------------------------------------------------------ coffee cups
+# Drawn cups for the checkout. Each fills with coffee when picked: the coffee is a block
+# clipped to the cup's body that slides up (CSS), so an empty cup is the resting state.
+DRINKS = [  # (KES, name, cup)
+    (100, "Espresso", "espresso"),
+    (250, "Cappuccino", "cappuccino"),
+    (500, "Large latte", "latte"),
+    (1000, "Coffee for the team", "team"),
+]
+_SMALL = "h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"
+CUPS = {  # body path, top of the coffee, extra strokes, foam on top
+    "espresso": ("M15 23h18v5a9 9 0 0 1-9 9h0a9 9 0 0 1-9-9z", 23,
+                 '<path class="cup-line" d="M33 26h2.2a3.2 3.2 0 0 1 0 6.4H32.5"/><path class="cup-line" d="M10 41h28"/>', False),
+    "cappuccino": ("M9 15h28v9a14 14 0 0 1-14 14h0A14 14 0 0 1 9 24z", 15,
+                   '<path class="cup-line" d="M37 19h2.5a5.5 5.5 0 0 1 0 11H36"/><path class="cup-line" d="M5 43h36"/>', True),
+    "latte": ("M14 4h20l-2.6 38H16.6z", 4, "", True),
+    "team": ("".join(f"M{x} {y}{_SMALL}" for x, y in ((6, 11), (27, 11), (6, 29), (27, 29))), 11, "", False),
+}
+
+
+def cup(kind):
+    body, top, extra, foam = CUPS[kind]
+    froth = f'<rect class="foam" x="0" y="{top}" width="48" height="4"/>' if foam else ""
+    return (f'<svg class="cup-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+            f'<defs><clipPath id="cup-{kind}"><path d="{body}"/></clipPath></defs>'
+            f'<g clip-path="url(#cup-{kind})"><g class="brew"><rect class="coffee" x="0" y="{top}" width="48" height="{48 - top}"/>{froth}</g></g>'
+            f'<path class="cup-line" d="{body}"/>{extra}</svg>')
+
+
+# The big mug beside "your own amount". JS sets --level (0 to 1) from the amount and adds
+# is-overflow for big gifts, which shows the foam crest, drips and a puddle.
+OWN_CUP = (
+    '<svg class="own-cup" viewBox="0 0 64 64" aria-hidden="true" focusable="false">'
+    '<defs><clipPath id="cup-own"><path d="M12 14h34v26a14 14 0 0 1-14 14h-6A14 14 0 0 1 12 40z"/></clipPath></defs>'
+    '<ellipse class="spill puddle" cx="29" cy="60" rx="22" ry="2.6"/>'
+    '<g clip-path="url(#cup-own)"><g class="brew"><rect class="coffee" x="0" y="14" width="64" height="40"/>'
+    '<rect class="foam" x="0" y="14" width="64" height="3"/></g></g>'
+    '<path class="spill crest" d="M11 15c1-5 7-6 10-3c3-5 10-5 13-1c3-4 10-3 12 3z"/>'
+    '<path class="spill drip d1" d="M12.5 15v10"/><path class="spill drip d2" d="M45.5 15v16"/>'
+    '<circle class="spill splash s1" cx="18" cy="6" r="1.7"/><circle class="spill splash s2" cx="30" cy="3" r="1.3"/>'
+    '<circle class="spill splash s3" cx="41" cy="6.5" r="1.5"/>'
+    '<path class="cup-line" d="M12 14h34v26a14 14 0 0 1-14 14h-6A14 14 0 0 1 12 40z"/>'
+    '<path class="cup-line" d="M46 22h3.5a8 8 0 0 1 0 16H46"/></svg>'
+)
+
+# The waiting state: a phone with the M-Pesa PIN prompt sliding in.
+PHONE = (
+    '<div class="phone" aria-hidden="true"><div class="phone-screen">'
+    '<div class="stk"><p class="stk-title">M-PESA</p>'
+    '<p class="stk-text">Pay <b data-stk-amount>KES 250</b> to Paystack for Prof Gekonge1?</p>'
+    '<p class="stk-text">Enter M-PESA PIN:</p><p class="stk-pin"><i></i><i></i><i></i><i></i></p>'
+    '<p class="stk-btns"><span>Cancel</span><span>Send</span></p></div>'
+    '</div></div>'
+)
+
+
 def footer(root, cta=True):
     band = ""
     if cta:
@@ -304,12 +360,15 @@ def footer(root, cta=True):
     <div class="pay-scroll">
       <div class="pay-body">
         <fieldset class="pay-amounts">
-          <legend>Amount</legend>
-          <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}"{" checked" if a == 250 else ""}><span>KES {a:,}</span></label>' for a in (100, 250, 500, 1000))}</div>
+          <legend>Pick a coffee</legend>
+          <div class="pay-tiles">{"".join(f'<label class="pay-tile"><input type="radio" name="pay-amount" value="{a}" data-drink="{name}"{" checked" if a == 250 else ""}><span>{cup(kind)}<b>{name}</b><small>KES {a:,}</small></span></label>' for a, name, kind in DRINKS)}</div>
           <div class="pay-own">
-            <label for="coffee-custom">Or choose your own amount</label>
-            <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
-            <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
+            {OWN_CUP}
+            <div class="pay-own-field">
+              <label for="coffee-custom">Or pour your own amount</label>
+              <div class="pay-kes"><span aria-hidden="true">KES</span><input id="coffee-custom" type="number" inputmode="numeric" min="10" max="150000" step="1" placeholder="300" aria-describedby="amount-hint"></div>
+              <p class="pay-amount-hint" id="amount-hint">Any amount from KES 10 to KES 150,000.</p>
+            </div>
           </div>
         </fieldset>
         <fieldset class="pay-methods">
@@ -337,9 +396,19 @@ def footer(root, cta=True):
         <p class="coffee-error" role="alert" hidden></p>
       </div>
       <div class="pay-wait" hidden>
-        {fold("loader-mark")}
+        {PHONE}
         <h3>Check your phone</h3>
         <p class="pay-wait-text" aria-live="polite">Enter your M-Pesa PIN on the prompt to finish paying.</p>
+        <div class="pay-clock"><span class="pay-clock-bar"></span></div>
+        <p class="pay-clock-text"><span data-countdown>2:00</span> left to enter your PIN</p>
+      </div>
+      <div class="pay-done" hidden>
+        <div class="done-cup" aria-hidden="true">
+          <svg class="done-steam" viewBox="0 0 120 60" focusable="false"><path class="steam s1" d="M38 56c-8-10 8-16 0-28s8-18 0-26"/><path class="steam s2" d="M60 56c-8-10 8-16 0-28s8-18 0-26"/><path class="steam s3" d="M82 56c-8-10 8-16 0-28s8-18 0-26"/></svg>
+          <div class="done-mug">{fold("done-mark")}</div>
+        </div>
+        <h3>Thank you</h3>
+        <p class="pay-done-text" aria-live="polite">Payment confirmed. Printing your receipt.</p>
       </div>
     </div>
     <div class="pay-foot">
@@ -897,7 +966,7 @@ def page_success():
     """Where payments land. The browser asks the payment Worker for Paystack's verified record."""
     root = ""
     desc = ("Thank you for buying Fidelis Gekonge a coffee. Your payment is checked with Paystack, and you can "
-            "download a PDF receipt for it here.")
+            "open a PDF receipt for it here.")
     out = head(title="Thank you for the coffee | Fidelis Gekonge", desc=desc, path="success-page.html", root=root,
                jsonld=[], noindex=True)
     out += header(root)
@@ -909,20 +978,38 @@ def page_success():
       <p class="lede">Confirming it with Paystack. This takes a moment.</p>
     </div>
     <div class="thanks-state" data-state="paid" hidden>
-      <h1>Thank you for the coffee</h1>
-      <p class="lede">Your payment went through. Keep the receipt below for your records.</p>
-      <article class="receipt-card" id="receipt" aria-labelledby="receipt-h">
-        <header class="receipt-head">{logo()}<div><h2 id="receipt-h">Payment receipt</h2><p>Fidelis Gekonge (Prof Gekonge1)</p></div><span class="receipt-stamp">Paid</span></header>
-        <p class="receipt-amount" data-r="amount"></p>
-        <dl class="receipt-rows">
-          <div><dt>Receipt number</dt><dd data-r="reference"></dd></div>
-          <div><dt>Date</dt><dd data-r="date"></dd></div>
-          <div><dt>Paid with</dt><dd data-r="method"></dd></div>
-          <div data-row="mpesa"><dt>M-Pesa code</dt><dd data-r="mpesa_receipt"></dd></div>
-          <div><dt>Paid by</dt><dd data-r="paid_by"></dd></div>
-        </dl>
-      </article>
-      <p class="hero-actions"><a class="btn" data-receipt-link href="#" target="_blank" rel="noopener">Open receipt (PDF)</a><a class="btn btn-ghost" href="./">Back to the site</a></p>
+      <div class="thanks-copy">
+        <h1>Thank you for the coffee</h1>
+        <p class="lede">Your payment went through. Here's your receipt, fresh from the till.</p>
+        <p class="hero-actions"><a class="btn" data-receipt-link href="#" target="_blank" rel="noopener">Open receipt (PDF)</a><a class="btn btn-ghost" href="./">Back to the site</a></p>
+      </div>
+      <div class="till">
+        <div class="till-slot" aria-hidden="true"></div>
+        <div class="till-out">
+          <article class="slip" id="receipt" aria-labelledby="receipt-h">
+            <header class="slip-head">{logo()}<h2 id="receipt-h">Prof Gekonge1 Café</h2><p>Brewed in Kisii, Kenya</p></header>
+            <dl class="slip-rows">
+              <div><dt>Ref</dt><dd data-r="reference"></dd></div>
+              <div><dt>Date</dt><dd data-r="date"></dd></div>
+            </dl>
+            <p class="slip-item"><span data-r="item"></span><span data-r="amount"></span></p>
+            <p class="slip-total"><span>Total</span><span data-r="amount"></span></p>
+            <dl class="slip-rows">
+              <div><dt>Paid with</dt><dd data-r="method"></dd></div>
+              <div data-row="account"><dt>Account</dt><dd data-r="account"></dd></div>
+              <div data-row="mpesa"><dt>M-Pesa code</dt><dd data-r="mpesa_receipt"></dd></div>
+              <div><dt>Paid by</dt><dd data-r="paid_by"></dd></div>
+            </dl>
+            <p class="slip-stamp">{logo()}<b>Paid</b><small>thank you</small></p>
+            <figure class="slip-qr">
+              <svg viewBox="0 0 29 29" role="img" aria-label="QR code that opens this receipt" shape-rendering="crispEdges"><path data-qr d=""/></svg>
+              <figcaption>Scan to check this receipt</figcaption>
+            </figure>
+            <p class="slip-barista">Barista: Fidelis</p>
+            <p class="slip-thanks">Thank you for keeping the free apps free.</p>
+          </article>
+        </div>
+      </div>
     </div>
     <div class="thanks-state" data-state="unknown" hidden>
       <h1>We couldn't confirm this payment yet</h1>

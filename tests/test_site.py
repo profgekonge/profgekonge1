@@ -104,6 +104,8 @@ def all_html():
     found = []
     for p in glob.glob(os.path.join(ROOT, "**", "*.html"), recursive=True):
         rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
+        if rel.startswith("google") and "/" not in rel:  # Search Console verification files
+            continue
         if not rel.startswith(("Game Template/", ".superpowers/")) and "node_modules/" not in rel and rel not in LEGACY:
             found.append(rel)
     return found
@@ -699,6 +701,52 @@ class SiteFileTests(unittest.TestCase):
         self.assertNotIn("Booking Reference", text)
         self.assertNotIn("call you shortly", text)
         self.assertNotIn("tailwind", text)
+
+
+class CoffeeCounterTests(unittest.TestCase):
+    """The checkout is a coffee counter and the receipt is a till slip."""
+
+    def setUp(self):
+        self.page = load("index.html")
+        self.dialog = self.page.text.split('<dialog id="coffee"')[1].split("</dialog>")[0]
+        self.css = read("assets/css/site.css")
+        self.js = read("assets/js/site.js")
+
+    def test_amounts_are_drawn_cups_that_fill(self):
+        drinks = [a.get("data-drink") for a in self.page.attr("input", name="pay-amount")]
+        self.assertEqual(drinks, ["Espresso", "Cappuccino", "Large latte", "Coffee for the team"])
+        self.assertEqual(self.dialog.count('class="cup-art"'), 4)
+        self.assertIn(".pay-tile input:checked + span .brew { transform: none; }", self.css)
+
+    def test_own_amount_fills_a_mug_and_overflows(self):
+        self.assertIn('class="own-cup"', self.dialog)
+        self.assertIn("var(--level", self.css)
+        self.assertIn('"--level"', self.js)
+        self.assertIn("is-overflow", self.js)
+
+    def test_waiting_shows_a_phone_and_a_countdown(self):
+        self.assertIn('class="phone"', self.dialog)
+        self.assertIn("data-countdown", self.dialog)
+        self.assertIn("WAIT_SECONDS = 120", self.js)
+        self.assertIn("poll(data.reference, WAIT_SECONDS / 4)", self.js)  # countdown matches the polling
+
+    def test_thank_you_moment_before_the_receipt(self):
+        self.assertIn('class="pay-done"', self.dialog)
+        self.assertIn("done-mark", self.dialog)
+
+    def test_receipt_is_a_till_slip(self):
+        text = read("success-page.html")
+        for needle in ('class="till-slot"', 'class="slip"', "Prof Gekonge1 Café", "Brewed in Kisii, Kenya",
+                       'class="slip-stamp"', "data-qr", "Barista: Fidelis", 'data-r="item"'):
+            self.assertIn(needle, text)
+        self.assertIn("@keyframes print", self.css)
+        self.assertIn('qr.setAttribute("d", d.qr.path)', self.js)
+
+    def test_reduced_motion_shows_final_states(self):
+        reduced = self.css.split("@media (prefers-reduced-motion: reduce)")[-1]
+        self.assertIn("animation: none !important; transition: none !important;", reduced)
+        # resting states are the finished ones: the slip and filled cups need no animation to show
+        self.assertIn("@keyframes print { from { transform: translateY(-100%); } to { transform: none; } }", self.css)
 
 
 class AssetTests(unittest.TestCase):

@@ -4,12 +4,13 @@
 // secret PAYSTACK_SECRET_KEY, and makes the same calls as Vumakua ISP:
 //   POST /mpesa   {amount, email | anonymous, phone: "2547XXXXXXXX"}  -> Paystack /charge with mobile_money (STK prompt)
 //   GET  /status?reference=coffee_...                    -> Paystack /transaction/verify
-//   POST /card    {amount, email | anonymous}
+//   POST /card    {amount, email | anonymous}                -> Paystack /transaction/initialize, card only
 //   GET  /receipt?reference=COFFEE-98DA80                  -> verified receipt details (masked payer)
-//   GET  /receipt.pdf?reference=COFFEE-98DA80              -> the same receipt as a PDF                      -> Paystack /transaction/initialize, card only
+//   GET  /receipt.pdf?reference=COFFEE-98DA80              -> the same receipt as a till-slip PDF
 // Only the portfolio's origin may call it (plus any listed in EXTRA_ORIGINS, for local testing).
 
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
+import qrcode from "qrcode-generator";
 
 const PAYSTACK = "https://api.paystack.co";
 const SITE = "https://profgekonge.github.io/profgekonge1/";
@@ -151,13 +152,30 @@ function mpesaCode(data) {
   return String(data.receipt_number || auth.receipt_number || "").trim().toUpperCase().slice(0, 50);
 }
 
+// The cup sizes on the checkout. Any other amount is the giver's own size.
+const DRINKS = { 100: "Espresso", 250: "Cappuccino", 500: "Large latte", 1000: "Coffee for the team" };
+
+// A QR code as one SVG path in module units (one 1x1 square per dark module), so both
+// the success page and the PDF can draw it without another library.
+function qrPath(text) {
+  const q = qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  const size = q.getModuleCount();
+  let path = "";
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (q.isDark(r, c)) path += "M" + c + " " + r + "h1v1h-1z";
+  return { size, path };
+}
+
 function receiptFrom(data) {
   const auth = data.authorization || {};
   const mpesa = data.channel === "mobile_money";
   const brand = String(auth.card_type || "Card").trim();
+  const amount = Number(data.amount) / 100;
   return {
     reference: data.reference,
-    amount: Number(data.amount) / 100,
+    amount,
+    item: DRINKS[amount] || "Coffee, your size",
     currency: data.currency || "KES",
     paid_at: data.paid_at || data.paidAt || data.transaction_date,
     method: mpesa ? "M-Pesa" : data.channel === "card" ? "Card" : String(data.channel || "Paystack"),
@@ -165,6 +183,7 @@ function receiptFrom(data) {
       : auth.last4 ? brand.charAt(0).toUpperCase() + brand.slice(1) + " •••• " + auth.last4 : "",
     mpesa_receipt: mpesa ? mpesaCode(data) : "",
     paid_by: (data.metadata || {}).anonymous ? "Anonymous" : maskEmail((data.customer || {}).email) || "Anonymous",
+    qr: qrPath(SITE + "success-page.html?reference=" + data.reference),
   };
 }
 
@@ -177,65 +196,108 @@ async function receipt(reference, env) {
   return [receiptFrom(result.data), 200];
 }
 
-function nairobiTime(iso) {
+function slipTime(iso) {
   const when = new Date(iso);
   if (isNaN(when)) return "";
-  return new Intl.DateTimeFormat("en-KE", {
-    timeZone: "Africa/Nairobi", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
-  }).format(when) + " (Nairobi time)";
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(when) + " EAT";
 }
 
 const LOGO_GREEN = "M294 100 354 48 359 283 300 308 132 400 360 402 360 406 0 452 0 425 299 300Z";
 const LOGO_INK = "M360 172 585 55 367 55 360 48 720 0 720 22 419 150 422 352 361 406Z";
-const INK = rgb(0x23 / 255, 0x1f / 255, 0x20 / 255);
-const GREEN = rgb(0x0f / 255, 0xa3 / 255, 0x4c / 255);
-const MUTED = rgb(0x54 / 255, 0x5a / 255, 0x55 / 255);
-const SOFT = rgb(0xe6 / 255, 0xec / 255, 0xe5 / 255);
+const hex = (h) => rgb(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255);
+const INK = hex("231f20");
+const GREEN = hex("0fa34c");
+const MUTED = hex("6b6660");
+const PAPER = hex("fffdf7");
+const TABLE = hex("e9e4da");
+const COFFEE = hex("5b3a29");
 
+// An 80 mm café till slip: zigzag torn edges, a coffee ring, a rubber PAID stamp and a QR
+// back to the verified receipt page.
 async function receiptPdf(r) {
   const pdf = await PDFDocument.create();
   pdf.setTitle("Receipt " + r.reference);
   pdf.setAuthor("Fidelis Gekonge");
-  const page = pdf.addPage([420, 595]); // A5
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const W = 420;
+  const W = 226, H = 544;
+  const page = pdf.addPage([W, H]);
+  const mono = await pdf.embedFont(StandardFonts.Courier);
+  const bold = await pdf.embedFont(StandardFonts.CourierBold);
+  const L = 26, R = W - 26; // text margins on the slip
+  let y = 0;                // distance from the top of the page
 
-  // Header band with the logo on a light tile
-  page.drawRectangle({ x: 0, y: 495, width: W, height: 100, color: INK });
-  page.drawRectangle({ x: 28, y: 515, width: 76, height: 60, color: rgb(0.953, 0.965, 0.949) });
-  page.drawSvgPath(LOGO_GREEN, { x: 36, y: 564, scale: 0.083, color: GREEN });
-  page.drawSvgPath(LOGO_INK, { x: 36, y: 564, scale: 0.083, color: INK });
-  page.drawText("Payment receipt", { x: 120, y: 553, size: 20, font: bold, color: rgb(1, 1, 1) });
-  page.drawText("Fidelis Gekonge (Prof Gekonge1)", { x: 120, y: 534, size: 10.5, font, color: rgb(0.79, 0.82, 0.78) });
+  const text = (t, x, size, font = mono, color = INK) => page.drawText(t, { x, y: H - y, size, font, color });
+  const centre = (t, size, font = mono, color = INK) => text(t, (W - font.widthOfTextAtSize(t, size)) / 2, size, font, color);
+  const row = (label, value, size = 7.5, font = mono) => {
+    value = String(value || "-");
+    text(label, L, size, font === bold && size > 9 ? bold : mono, font === bold && size > 9 ? INK : MUTED);
+    text(value, R - font.widthOfTextAtSize(value, size), size, font);
+  };
+  const rule = () => page.drawLine({ start: { x: L, y: H - y }, end: { x: R, y: H - y }, thickness: 0.7, color: MUTED, dashArray: [2, 2] });
 
-  // Amount and PAID stamp
-  const amount = r.currency + " " + r.amount.toLocaleString("en-KE", { minimumFractionDigits: 2 });
-  page.drawText("Amount paid", { x: 28, y: 455, size: 10, font, color: MUTED });
-  page.drawText(amount, { x: 28, y: 422, size: 28, font: bold, color: INK });
-  page.drawRectangle({ x: W - 108, y: 422, width: 80, height: 30, borderColor: GREEN, borderWidth: 2, color: rgb(0.9, 0.97, 0.92) });
-  page.drawText("PAID", { x: W - 87, y: 431, size: 14, font: bold, color: GREEN });
+  // Table and torn paper
+  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: TABLE });
+  const top = 14, bottom = H - 14, x0 = 12, x1 = W - 12, tooth = 6;
+  let edge = "M" + x0 + " " + (top + 4);
+  for (let x = x0; x < x1; x += tooth) edge += "L" + Math.min(x + tooth / 2, x1) + " " + top + "L" + Math.min(x + tooth, x1) + " " + (top + 4);
+  edge += "L" + x1 + " " + (bottom - 4);
+  for (let x = x1; x > x0; x -= tooth) edge += "L" + Math.max(x - tooth / 2, x0) + " " + bottom + "L" + Math.max(x - tooth, x0) + " " + (bottom - 4);
+  edge += "Z";
+  page.drawSvgPath(edge, { x: 2, y: H - 2, color: hex("cfc8bb"), opacity: 0.6 }); // shadow
+  page.drawSvgPath(edge, { x: 0, y: H, color: PAPER });
 
-  // Details
-  const rows = [
-    ["Receipt number", r.reference],
-    ["Date", nairobiTime(r.paid_at)],
-    ["Paid with", r.method + (r.account ? "  " + r.account : "")],
-  ];
-  if (r.mpesa_receipt) rows.push(["M-Pesa code", r.mpesa_receipt]);
-  rows.push(["Paid by", r.paid_by], ["For", "A coffee for Prof Gekonge1"]);
-  let y = 380;
-  for (const [label, value] of rows) {
-    page.drawLine({ start: { x: 28, y: y + 18 }, end: { x: W - 28, y: y + 18 }, thickness: 0.6, color: SOFT });
-    page.drawText(label, { x: 28, y, size: 10, font, color: MUTED });
-    page.drawText(String(value || "-"), { x: 150, y, size: 11, font: bold, color: INK });
-    y -= 34;
-  }
+  // A faint coffee ring, as if the cup sat on the slip
+  page.drawCircle({ x: 168, y: H - 118, size: 30, borderColor: COFFEE, borderWidth: 3.5, borderOpacity: 0.09 });
+  page.drawCircle({ x: 171, y: H - 120, size: 27, borderColor: COFFEE, borderWidth: 1.2, borderOpacity: 0.07 });
 
-  page.drawText("Thank you for keeping the free apps free.", { x: 28, y: y - 6, size: 12, font: bold, color: GREEN });
-  page.drawRectangle({ x: 0, y: 0, width: W, height: 58, color: SOFT });
-  page.drawText("Processed by Paystack and checked against Paystack's record.", { x: 28, y: 33, size: 8.5, font, color: MUTED });
-  page.drawText("profgekonge.github.io/profgekonge1", { x: 28, y: 19, size: 8.5, font: bold, color: INK });
+  // Header
+  const s = 0.062; // logo is 720 x 455 units
+  page.drawSvgPath(LOGO_GREEN, { x: (W - 720 * s) / 2, y: H - 34, scale: s, color: GREEN });
+  page.drawSvgPath(LOGO_INK, { x: (W - 720 * s) / 2, y: H - 34, scale: s, color: INK });
+  y = 80; centre("PROF GEKONGE1 CAFÉ", 11, bold);
+  y = 93; centre("Brewed in Kisii, Kenya", 7.5);
+  y = 103; centre("profgekonge.github.io/profgekonge1", 6.5, mono, MUTED);
+  y = 116; rule();
+
+  y = 132; row("Ref", r.reference, 7.5, bold);
+  y = 144; row("Date", slipTime(r.paid_at));
+  y = 156; rule();
+
+  y = 174; text("1 x " + r.item, L, 8.5, bold);
+  const each = r.currency + " " + r.amount.toLocaleString("en-KE", { minimumFractionDigits: 2 });
+  y = 186; row("", each, 8);
+  y = 198; rule();
+  y = 216; row("TOTAL", each, 11, bold);
+  y = 226; rule();
+
+  y = 242; row("Paid with", r.method);
+  if (r.account) { y += 12; row("Account", r.account); }
+  if (r.mpesa_receipt) { y += 12; row("M-Pesa code", r.mpesa_receipt, 7.5, bold); }
+  y += 12; row("Paid by", r.paid_by);
+  y += 12; rule();
+
+  // The rubber stamp, tilted, with the logo
+  const ox = 62, oy = H - (y + 56), a = 9, rad = (a * Math.PI) / 180;
+  const at = (lx, ly) => ({ x: ox + lx * Math.cos(rad) - ly * Math.sin(rad), y: oy + lx * Math.sin(rad) + ly * Math.cos(rad) });
+  const ink = { color: GREEN, opacity: 0.82, rotate: degrees(a) };
+  page.drawRectangle({ x: ox, y: oy, width: 104, height: 38, borderColor: GREEN, borderWidth: 2.2, borderOpacity: 0.82, rotate: degrees(a) });
+  page.drawRectangle({ ...at(3, 3), width: 98, height: 32, borderColor: GREEN, borderWidth: 0.7, borderOpacity: 0.82, rotate: degrees(a) });
+  page.drawSvgPath(LOGO_GREEN, { ...at(9, 30), scale: 0.032, ...ink });
+  page.drawSvgPath(LOGO_INK, { ...at(9, 30), scale: 0.032, ...ink });
+  page.drawText("PAID", { ...at(38, 12), size: 17, font: bold, ...ink });
+  page.drawText("thank you", { ...at(41, 5), size: 5.5, font: mono, ...ink });
+  y += 72;
+
+  // QR back to this receipt's verified page
+  const q = 64;
+  page.drawSvgPath(r.qr.path, { x: (W - q) / 2, y: H - y, scale: q / r.qr.size, color: INK });
+  y += q + 12; centre("Scan to check this receipt", 6.5, mono, MUTED);
+  y += 20; centre("Barista: Fidelis", 8, bold);
+  y += 14; centre("Thank you for keeping", 7.5);
+  y += 10; centre("the free apps free.", 7.5);
+  y += 18; centre("Paid through Paystack and checked", 5.8, mono, MUTED);
+  y += 8; centre("against Paystack's own record.", 5.8, mono, MUTED);
   return pdf.save();
 }
 

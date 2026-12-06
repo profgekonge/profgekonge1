@@ -249,13 +249,26 @@
         }
         var d = res.data;
         fill("amount", d.currency + " " + Number(d.amount).toLocaleString("en-KE", { minimumFractionDigits: 2 }));
+        fill("item", "1 x " + (d.item || "Coffee"));
         fill("reference", d.reference);
-        fill("date", new Date(d.paid_at).toLocaleString("en-KE", { dateStyle: "long", timeStyle: "short" }));
-        fill("method", d.method + (d.account ? " " + d.account : ""));
+        fill("date", new Date(d.paid_at).toLocaleString("en-GB", {
+          timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false
+        }) + " EAT");
+        fill("method", d.method);
+        fill("account", d.account);
         fill("mpesa_receipt", d.mpesa_receipt);
         fill("paid_by", d.paid_by);
+        document.querySelector('[data-row="account"]').hidden = !d.account;
         document.querySelector('[data-row="mpesa"]').hidden = !d.mpesa_receipt;
-        showState("paid");
+        // The QR comes from the server as one path in module units
+        var qr = document.querySelector("[data-qr]");
+        if (d.qr && d.qr.path) {
+          qr.setAttribute("d", d.qr.path);
+          qr.parentNode.setAttribute("viewBox", "-2 -2 " + (d.qr.size + 4) + " " + (d.qr.size + 4));
+        } else {
+          qr.closest("figure").hidden = true;
+        }
+        showState("paid"); // the slip prints out of the till (CSS)
       }).catch(function () {
         fill("why", "Couldn't reach the payment server. Check your connection and try again.");
         showState("unknown");
@@ -285,6 +298,13 @@
   var body = dialog.querySelector(".pay-body");
   var wait = dialog.querySelector(".pay-wait");
   var waitText = dialog.querySelector(".pay-wait-text");
+  var done = dialog.querySelector(".pay-done");
+  var ownCup = dialog.querySelector(".own-cup");
+  var stkAmount = dialog.querySelector("[data-stk-amount]");
+  var clockBar = dialog.querySelector(".pay-clock-bar");
+  var clockText = dialog.querySelector("[data-countdown]");
+  var clock = null;
+  var WAIT_SECONDS = 120; // matches the polling below: 30 checks, 4 seconds apart
   var phoneInput = document.getElementById("coffee-phone");
   var poller = null;
 
@@ -296,10 +316,29 @@
     errorEl.textContent = msg;
     errorEl.hidden = !msg;
   }
+  // A gentle countdown under the phone while the PIN prompt is open
+  function startClock() {
+    stopClock();
+    var started = Date.now();
+    var tick = function () {
+      var left = Math.max(0, WAIT_SECONDS - Math.floor((Date.now() - started) / 1000));
+      clockText.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+      clockBar.style.transform = "scaleX(" + (left / WAIT_SECONDS) + ")";
+      if (!left) stopClock();
+    };
+    tick();
+    clock = setInterval(tick, 1000);
+  }
+  function stopClock() {
+    clearInterval(clock);
+    clock = null;
+  }
   function setWaiting(on, text) {
     body.hidden = on;
     wait.hidden = !on;
+    done.hidden = true;
     payBtn.hidden = on;
+    if (!on) { stopClock(); wait.classList.remove("is-prompted"); }
     if (text) waitText.textContent = text;
   }
   function reset() {
@@ -338,6 +377,15 @@
     var kes = amountKes();
     payBtn.textContent = kes ? "Pay KES " + kes.toLocaleString("en-KE") : "Pay";
     payBtn.disabled = !kes;
+    stkAmount.textContent = "KES " + (kes || 0).toLocaleString("en-KE");
+    pourOwnCup(own.kes);
+  }
+  // The mug beside the KES box fills as the amount grows (log scale: KES 10 is a splash,
+  // KES 2,000 is full) and overflows from KES 5,000. Empty when nothing valid is typed.
+  function pourOwnCup(kes) {
+    var level = kes ? 0.1 + 0.9 * Math.min(1, Math.log(kes / 10) / Math.log(200)) : 0;
+    ownCup.style.setProperty("--level", level.toFixed(3));
+    ownCup.classList.toggle("is-overflow", kes >= 5000);
   }
   customInput.addEventListener("input", function () {
     if (customInput.value.trim()) {
@@ -363,8 +411,17 @@
     return /^254[71]\d{8}$/.test(d) ? d : "";
   }
 
+  // Paid: steam rises and the logo folds onto the cup, then the receipt page opens.
   function succeed(reference) {
-    window.location.href = ROOT + "success-page.html?reference=" + encodeURIComponent(reference);
+    var go = function () { window.location.href = ROOT + "success-page.html?reference=" + encodeURIComponent(reference); };
+    if (!dialog.open) return go();
+    clearTimeout(poller);
+    stopClock();
+    body.hidden = true;
+    wait.hidden = true;
+    payBtn.hidden = true;
+    done.hidden = false;
+    setTimeout(go, reduceMotion ? 900 : 2200);
   }
 
   function api(path, payload) {
@@ -481,8 +538,11 @@
     }
     setWaiting(true, "Sending the prompt to " + phoneInput.value.trim() + "...");
     api("/mpesa", { amount: amount, email: email, anonymous: anonymous, phone: phone }).then(function (data) {
+      if (data.status === "success") return succeed(data.reference);
       setWaiting(true, data.display_text || "Enter your M-Pesa PIN on the prompt to finish paying.");
-      poll(data.reference, 30); // about two minutes
+      wait.classList.add("is-prompted"); // the prompt slides onto the drawn phone
+      startClock();
+      poll(data.reference, WAIT_SECONDS / 4); // about two minutes
     }).catch(function (err) {
       setWaiting(false);
       showError(err.message || "Couldn't reach the payment server. Try again.");

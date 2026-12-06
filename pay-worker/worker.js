@@ -19,14 +19,19 @@ function allowedOrigin(request, env) {
   return ORIGINS.concat(extra).includes(origin) ? origin : "";
 }
 
-function reply(data, status, origin) {
-  const headers = { "Content-Type": "application/json", "Cache-Control": "no-store", Vary: "Origin" };
+function corsHeaders(origin) {
+  const headers = { "Cache-Control": "no-store", Vary: "Origin" };
   if (origin) {
     headers["Access-Control-Allow-Origin"] = origin;
     headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
     headers["Access-Control-Allow-Headers"] = "Content-Type";
+    headers["Access-Control-Max-Age"] = "86400";
   }
-  return new Response(JSON.stringify(data), { status, headers });
+  return headers;
+}
+
+function reply(data, status, origin) {
+  return new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json" } });
 }
 
 async function paystack(env, path, body) {
@@ -118,7 +123,7 @@ export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request, env);
     if (!origin) return reply({ message: "Not allowed." }, 403, "");
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: reply({}, 204, origin).headers });
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) }); // a 204 cannot carry a body
     if (!env.PAYSTACK_SECRET_KEY) return reply({ message: "Payments are not set up yet." }, 503, origin);
     const url = new URL(request.url);
     try {

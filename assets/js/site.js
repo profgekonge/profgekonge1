@@ -307,7 +307,9 @@
   function api(path, payload) {
     return fetch(PAY_API + path, payload ? {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-    } : {}).then(function (r) {
+    } : {}).catch(function () {
+      throw new Error("Couldn't reach the payment server. Check your connection and try again.");
+    }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (!r.ok) throw new Error(data.message || "The payment server said no (" + r.status + ").");
         return data;

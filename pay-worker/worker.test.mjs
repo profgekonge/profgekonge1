@@ -77,3 +77,13 @@ test("anonymous gifts use the owner's receipt address and are marked anonymous",
   assert.equal(calls[0].body.email, "owner+anon@example.com");
   assert.equal(calls[0].body.metadata.anonymous, true);
 });
+
+test("browser preflight gets 204 with CORS headers", async () => {
+  const res = await worker.fetch(new Request("https://w.example/mpesa", {
+    method: "OPTIONS",
+    headers: { Origin: ORIGIN, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" },
+  }), env);
+  assert.equal(res.status, 204);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+  assert.match(res.headers.get("Access-Control-Allow-Headers"), /Content-Type/i);
+});

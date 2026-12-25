@@ -484,7 +484,7 @@ class WorkTests(unittest.TestCase):
 
     def test_unpublished_projects_have_no_live_link(self):
         for case in c.CASES:
-            if case["status"] != "live":
+            if case["status"] not in ("live", "concept"):  # a live concept is public too
                 self.assertIsNone(case["url"], case["slug"])
 
 

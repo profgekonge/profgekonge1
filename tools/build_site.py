@@ -165,6 +165,16 @@ def visual(case, root, frame=True, eager=False):
             f'<span>{bar}</span></div>{body}</div>')
 
 
+def live_window(case, picture):
+    """The screenshot, with a button that swaps it for the real site. Without JavaScript the button is a plain link."""
+    if not (case.get("embed") and case["status"] == "live"):
+        return picture
+    name, url = e(case["name"]), case["url"]
+    return (f'<div class="live" data-live="{url}" data-name="{name}">'
+            f'<p class="live-start"><a class="btn" href="{url}" data-live-open>Try it here</a>'
+            f'<span>Use {name} without leaving this page.</span></p>{picture}</div>')
+
+
 def status(key):
     label, cls = c.STATUS[key]
     return f'<span class="pill pill-{cls}">{e(label)}</span>'
@@ -759,7 +769,7 @@ def page_case(i):
     </div>
   </header>
   <div class="wrap case-grid">
-    <figure class="case-visual">{visual(x, root, eager=True)}{note}</figure>
+    <figure class="case-visual">{live_window(x, visual(x, root, eager=True))}{note}</figure>
     <dl class="facts">{facts_html}</dl>
     <div class="case-body">
       <h2>The problem</h2>

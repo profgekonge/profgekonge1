@@ -471,6 +471,17 @@ class WorkTests(unittest.TestCase):
         self.assertFalse([a for a in p.attr("a") if "witness" in a.get("href", "").lower()
                           and a.get("href", "").startswith("http")])
 
+    def test_live_window_only_where_the_site_allows_it(self):
+        for case in c.CASES:
+            p = load(f"work/{case['slug']}/index.html")
+            boxes = [t for t in p.attr("div") if "data-live" in t]
+            self.assertEqual([b["data-live"] for b in boxes], [case["url"]] if case.get("embed") else [], case["slug"])
+            self.assertFalse(p.attr("iframe"))  # nothing from the other site loads until it is asked for
+            if case.get("embed"):
+                self.assertEqual(case["status"], "live")
+                self.assertTrue([a for a in p.attr("a") if "data-live-open" in a and a["href"] == case["url"]])  # works without JavaScript
+        self.assertNotIn("allow-top-navigation ", read("assets/js/site.js"))
+
     def test_unpublished_projects_have_no_live_link(self):
         for case in c.CASES:
             if case["status"] != "live":

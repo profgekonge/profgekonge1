@@ -4,6 +4,8 @@ Rules for this file (checked by tests/test_site.py):
 - Excluded projects stay off the site (see BANNED in tests/test_site.py).
 - The school ERP stays anonymous: no school name, no screenshots.
 - Projects that are not public get no link.
+- "embed": True lets people use a live site inside its case page. The site itself must allow it
+  (Content-Security-Policy: frame-ancestors https://profgekonge.github.io), or the window stays empty.
 """
 
 SITE = "https://profgekonge.github.io/profgekonge1/"
@@ -221,6 +223,7 @@ CASES = [
         "status": "live",
         "year": 2026,
         "url": "https://labs.vumakua.com",
+        "embed": True,
         "role": "Founder. Product, design and engineering",
         "stack": ["TypeScript", "Docker", "Nginx"],
         "line": "Physics you learn by running the experiment: predict, test, find the formula, then solve real problems.",

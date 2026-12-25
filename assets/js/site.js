@@ -599,3 +599,88 @@
     sendPrompt({ amount: amount, email: email, anonymous: anonymous, phone: phone, shown: phoneInput.value.trim() });
   });
 })();
+
+/* Try a live project inside its case page. The site loads only when asked for. */
+(function () {
+  document.querySelectorAll("[data-live]").forEach(function (box) {
+    var opener = box.querySelector("[data-live-open]");
+    var picture = box.querySelector(".frame");
+    var start = box.querySelector(".live-start");
+    var url = box.getAttribute("data-live");
+    var name = box.getAttribute("data-name");
+
+    function button(label, action) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.addEventListener("click", action);
+      return b;
+    }
+
+    function site() {
+      var frame = document.createElement("iframe");
+      frame.title = name + ", the live site";
+      // No allow-top-navigation: the site cannot take the visitor away from this page.
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox");
+      frame.setAttribute("allow", "fullscreen; autoplay");
+      frame.src = url;
+      return frame;
+    }
+
+    opener.addEventListener("click", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return; // they asked for a new tab
+      e.preventDefault();
+      var win = document.createElement("div");
+      win.className = "live-window";
+      win.setAttribute("role", "region");
+      win.setAttribute("aria-label", name + ", live");
+      var bar = document.createElement("div");
+      bar.className = "live-bar";
+      var address = document.createElement("span");
+      address.className = "live-address";
+      address.textContent = url.replace("https://", "");
+      var wait = document.createElement("p");
+      wait.className = "live-wait";
+      wait.setAttribute("role", "status");
+      wait.textContent = "Opening " + name + "...";
+      var frame;
+      function show() {
+        if (frame) frame.remove();
+        wait.hidden = false;
+        frame = site();
+        frame.addEventListener("load", function () { wait.hidden = true; });
+        win.appendChild(frame);
+      }
+      function close() {
+        if (document.fullscreenElement === win) document.exitFullscreen();
+        win.remove();
+        picture.hidden = start.hidden = false;
+        opener.focus();
+      }
+      bar.appendChild(address);
+      bar.appendChild(button("Start again", show));
+      if (win.requestFullscreen) {
+        var full = button("Full screen", function () {
+          if (document.fullscreenElement) document.exitFullscreen(); else win.requestFullscreen();
+        });
+        win.addEventListener("fullscreenchange", function () { full.textContent = document.fullscreenElement ? "Smaller" : "Full screen"; });
+        bar.appendChild(full);
+      }
+      var tab = document.createElement("a");
+      tab.href = url;
+      tab.target = "_blank";
+      tab.rel = "noopener";
+      tab.textContent = "New tab";
+      bar.appendChild(tab);
+      var shut = button("Close", close);
+      bar.appendChild(shut);
+      win.appendChild(bar);
+      win.appendChild(wait);
+      picture.hidden = start.hidden = true;
+      box.appendChild(win);
+      show();
+      shut.focus({ preventScroll: true });
+      win.scrollIntoView({ block: "start" });
+    });
+  });
+})();

@@ -18,6 +18,7 @@ GITHUB = "https://github.com/profgekonge"
 GROUPS = [
     ("platform", "My products"),
     ("client", "Client work"),
+    ("tiktok", "TikTok requests"),  # systems people asked for on TikTok
     ("app", "Apps"),
     ("building", "In progress"),
 ]
@@ -142,6 +143,30 @@ CASES = [
             "A staff portal for listings, bookings, client messages and users",
             "An owner portal: landlords submit properties and staff approve them before they go live",
             "Pre-launch tester access while the agency loads its listings",
+        ],
+    },
+    {
+        "slug": "carpet-car-wash-system",
+        "name": "Carpet and Car Wash System",
+        "groups": ["client", "tiktok", "building"],
+        "status": "building",
+        "year": 2026,
+        "url": None,
+        "role": "Design and development",
+        "stack": ["Django 5.2", "PostgreSQL", "JavaScript", "Leaflet maps", "ReportLab"],
+        "line": "A website and booking system for a Kisii cleaning company: carpets, car washes, homes and offices, from booking to payment.",
+        "desc": "Carpet and Car Wash System: a website and booking system for a Kisii cleaning company, with quotations, job tracking, M-Pesa and PDF receipts.",
+        "shot": ("shot-carpetwash.webp", "The home page, where a customer sizes a carpet or prices a car wash before booking"),
+        "shot2": ("shot-carpetwash-jobs.webp", "The staff portal's car wash page, with cards for cars booked, being washed, ready to collect and to pay"),
+        "shot_note": "Shown with sample data while the system is being prepared for launch.",
+        "problem": "A cleaning company needs more than a page that lists its services. Customers want to book, see the price and follow their carpet or car without calling, and the team needs every job, measurement and payment in one place.",
+        "built": [
+            "Online booking with a pin on the map, inside an area the owner draws",
+            "Carpets measured on site, priced automatically and picked up only after the customer accepts the quotation",
+            "Car washes priced by vehicle and type of wash, with the car's condition noted at booking",
+            "A tracking page that opens with a booking code and phone number, with photos and progress",
+            "A staff portal for phones and tablets: roles, jobs that need attention, customer history and reports",
+            "PDF quotations, invoices and receipts, and payments the owner checks before a job is closed",
         ],
     },
     {

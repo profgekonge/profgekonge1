@@ -150,7 +150,7 @@ def cover_svg(kind, label):
 def visual(case, root, frame=True, eager=False):
     """Screenshot in a browser frame, or an illustrated cover."""
     url = case.get("url")
-    bar = e(domain(url)) if url else ("private" if case.get("confidential") else "not public yet")
+    bar = e(domain(url)) if url else ("private" if case["status"] == "private" else "not public yet")
     if case.get("shot"):
         src, alt = case["shot"]
         w, h = size(src)

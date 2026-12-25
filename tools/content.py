@@ -436,5 +436,6 @@ TIMELINE = [
     ("Aug 2026", "Vumakua ISP Billing", "Billing for MikroTik internet providers, paid by M-Pesa into each provider's own account."),
     ("Oct 2026", "Labs, AI and a school ERP", "Vumakua Labs went live, VumakuaAI came to VS Code, and I led a full ERP for a training institute."),
     ("Nov 2026", "Apps and a real-estate site", "GekongeBT, MyDM, Home Gym and Craft Worship, and Witness Homes Agencies for a Kisii agency."),
+    ("Dec 2026", "Carpet and Car Wash System", "A website and booking system for a cleaning company in Kisii, requested on TikTok. Started on 24 December 2026 and now in development."),
     ("Next", "Growing Vumakua", "Turning Vumakua into a solutions company that builds and runs software for organisations in Kenya and other countries."),
 ]

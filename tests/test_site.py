@@ -752,7 +752,7 @@ class CoffeeCounterTests(unittest.TestCase):
 
     def test_receipt_is_a_till_slip(self):
         text = read("success-page.html")
-        for needle in ('class="till-slot"', 'class="slip"', "Prof Gekonge1 Café", "Brewed in Kisii, Kenya",
+        for needle in ('class="till-slot"', 'class="slip"', "Prof Gekonge1 Café", "Brewed in Vihiga, Kenya",
                        'class="slip-stamp"', "data-qr", "Barista: Fidelis", 'data-r="item"'):
             self.assertIn(needle, text)
         self.assertIn("@keyframes print", self.css)

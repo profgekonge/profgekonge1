@@ -360,7 +360,7 @@ def footer(root, cta=True):
   <div class="wrap foot-grid">
     <div class="foot-brand">
       {logo("Fidelis Gekonge's logo")}
-      <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Kisii, Kenya. Working with clients in any country.</p>
+      <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Vihiga, Kenya. Working with clients in any country.</p>
     </div>
     <ul class="foot-links" aria-label="Elsewhere">
       <li><a href="mailto:{c.EMAIL}">{c.EMAIL}</a></li>
@@ -508,7 +508,7 @@ def person(root_url=c.SITE):
         "@type": "Person", "@id": c.SITE + "#me", "name": "Fidelis Gekonge", "alternateName": ["Prof Gekonge1", "Prof. Gekonge", "Prof Gekonge"],
         "url": c.SITE, "image": c.SITE + "assets/img/logo.png", "email": "mailto:" + c.EMAIL,
         "jobTitle": "Founder and full-stack developer",
-        "address": {"@type": "PostalAddress", "addressLocality": "Kisii", "addressCountry": "KE"},
+        "address": {"@type": "PostalAddress", "addressLocality": "Vihiga", "addressCountry": "KE"},
         "sameAs": [c.GITHUB, c.LINKEDIN, c.X],
         "worksFor": [{"@type": "Organization", "name": "Vumakua", "url": "https://vumakua.com"}],
         "knowsAbout": ["Django", "PostgreSQL", "Kotlin", "Jetpack Compose", "C++", "Qt", "TypeScript", "M-Pesa Daraja", "MikroTik"],
@@ -597,7 +597,7 @@ def page_home():
     <div class="hero-text">
       <p class="hello rise" style="--d:1">Fidelis Gekonge, known online as Prof Gekonge1</p>
       <h1 id="hero-h" class="lines"><span><span style="--d:2">I build the software</span></span> <span><span style="--d:3">businesses run on.</span></span></h1>
-      <p class="lede rise" style="--d:5">I lead Vumakua. From Kisii, Kenya, I design, build and run web platforms, payment systems, Android apps and Windows apps for clients in any country, from the first sketch to the server they live on.</p>
+      <p class="lede rise" style="--d:5">I lead Vumakua. From Vihiga, Kenya, I design, build and run web platforms, payment systems, Android apps and Windows apps for clients in any country, from the first sketch to the server they live on.</p>
       <div class="hero-actions rise" style="--d:6">
         <a class="btn" href="work/">See my work</a>
         <a class="btn btn-ghost" href="contact/">Start a project</a>
@@ -842,7 +842,7 @@ def page_apps():
 def page_about():
     root = "../"
     steps = "".join(f'<li class="reveal"><span class="when">{e(w)}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for w, t, d in c.TIMELINE)
-    desc = ("About Fidelis Gekonge, known online as Prof Gekonge1: founder of Vumakua, based in Kisii, Kenya, and how "
+    desc = ("About Fidelis Gekonge, known online as Prof Gekonge1: founder of Vumakua, based in Vihiga, Kenya, and how "
             "his products and client work grew from 2023.")
     out = head(title="About Fidelis Gekonge, founder of Vumakua", desc=desc, path="about/", root=root,
                jsonld=[{"@type": "ProfilePage", "@id": c.SITE + "about/", "url": c.SITE + "about/",
@@ -968,7 +968,7 @@ def page_contact():
       <h2 id="direct-h">Or reach me directly</h2>
       <p>I usually reply within a day.</p>
       <ul class="contact-cards">{cards}</ul>
-      <p class="based">Based in Kisii, Kenya. Working with clients in any country.</p>
+      <p class="based">Based in Vihiga, Kenya. Working with clients in any country.</p>
     </aside>
   </div>
 </section>
@@ -1051,7 +1051,7 @@ def page_success():
         <div class="till-slot" aria-hidden="true"></div>
         <div class="till-out">
           <article class="slip" id="receipt" aria-labelledby="receipt-h">
-            <header class="slip-head">{logo()}<h2 id="receipt-h">Prof Gekonge1 Café</h2><p>Brewed in Kisii, Kenya</p></header>
+            <header class="slip-head">{logo()}<h2 id="receipt-h">Prof Gekonge1 Café</h2><p>Brewed in Vihiga, Kenya</p></header>
             <dl class="slip-rows">
               <div><dt>Ref</dt><dd data-r="reference"></dd></div>
               <div><dt>Date</dt><dd data-r="date"></dd></div>

@@ -527,8 +527,8 @@ def webpage(path, name):
 
 # ---------------------------------------------------------------- pages
 
-FEATURED = ["vumakua-isp", "dr-drive", "shopkit", "witness-homes", "carpet-car-wash-system", "school-erp"]
-HERO_SLIDES = ["vumakua-isp", "dr-drive", "shopkit", "witness-homes", "carpet-car-wash-system", "vumakua-assessments", "vumakua-labs"]
+FEATURED = ["carpet-car-wash-system", "vumakua-isp", "dr-drive", "shopkit", "witness-homes", "school-erp"]
+HERO_SLIDES = ["vumakua-isp", "carpet-car-wash-system", "dr-drive", "shopkit", "witness-homes", "vumakua-assessments", "vumakua-labs"]
 
 
 def case_by(slug):

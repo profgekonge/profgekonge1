@@ -9,7 +9,9 @@ except 404.html, which GitHub serves at any depth and so uses absolute paths.
 import html
 import json
 import os
+import re
 import sys
+from datetime import date
 from urllib.parse import quote, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -188,7 +190,7 @@ def dl_button(key, platform):
 
 # ---------------------------------------------------------------- page shell
 
-NAV = [("work/", "Work"), ("apps/", "Apps"), ("research/", "Research"), ("about/", "About"), ("contact/", "Contact")]
+NAV = [("work/", "Work"), ("tiktok-requests/", "TikTok"), ("apps/", "Apps"), ("research/", "Research"), ("about/", "About"), ("contact/", "Contact")]
 
 
 def head(*, title, desc, path, root, jsonld, noindex=False):
@@ -585,7 +587,7 @@ def page_home():
             "payments, Android and Windows apps for clients anywhere.")
     jsonld = [person(), {"@type": "WebSite", "@id": c.SITE + "#site", "url": c.SITE, "name": "Fidelis Gekonge",
                          "publisher": {"@id": c.SITE + "#me"}}]
-    out = head(title="Fidelis Gekonge (Prof Gekonge1) · Founder of Vumakua & Full-Stack Developer",
+    out = head(title="Fidelis Gekonge (Prof Gekonge1) · Full-Stack Developer",
                desc=desc, path="", root=root, jsonld=jsonld)
     out += header(root)
     out += f"""<section class="hero" aria-labelledby="hero-h" data-carousel>
@@ -658,18 +660,26 @@ def page_home():
     return "index.html", out
 
 
-def page_work():
-    root = "../"
-    rows = []
-    for x in c.CASES:
-        thumb = visual(x, root, frame=False)
-        rows.append(f"""<li class="row reveal" data-groups="{' '.join(x['groups'])}">
-  <a href="{x['slug']}/">
-    <span class="row-thumb">{thumb}</span>
+def case_row(x, root, base=""):
+    """One project in a list, linking to its case page. base is the way from the page to work/."""
+    return f"""<li class="row reveal" data-groups="{' '.join(x['groups'])}">
+  <a href="{base}{x['slug']}/">
+    <span class="row-thumb">{visual(x, root, frame=False)}</span>
     <span class="row-body"><b>{e(x['name'])}</b><span>{e(x['line'])}</span></span>
     <span class="row-meta">{status(x['status'])}<span class="year">{x['year']}</span></span>
   </a>
-</li>""")
+</li>"""
+
+
+def item_list(cases):
+    return {"@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": f"{c.SITE}work/{x['slug']}/", "name": x["name"]}
+        for i, x in enumerate(cases)]}
+
+
+def page_work():
+    root = "../"
+    rows = [case_row(x, root) for x in c.CASES]
     for a in c.APPS:
         icon = (f'<img src="{root}assets/img/{a["icon"]}" width="96" height="96" alt="" loading="lazy">'
                 if a["icon"] else (HOMEGYM_ICON if a["slug"] == "home-gym" else CRAFT_ICON).replace('role="img"', 'aria-hidden="true"'))
@@ -690,10 +700,7 @@ def page_work():
         for i, a in enumerate(c.APPSHEET))
     desc = ("Projects by Fidelis Gekonge: ISP billing, online exams, point of sale, a school ERP, real-estate and delivery "
             "apps, plus free Windows and Android apps.")
-    jsonld = [webpage("work/", "Work"), crumbs(("Home", ""), ("Work", "work/")),
-              {"@type": "ItemList", "itemListElement": [
-                  {"@type": "ListItem", "position": i + 1, "url": f"{c.SITE}work/{x['slug']}/", "name": x["name"]}
-                  for i, x in enumerate(c.CASES)]}]
+    jsonld = [webpage("work/", "Work"), crumbs(("Home", ""), ("Work", "work/")), item_list(c.CASES)]
     out = head(title="Work: platforms, client systems and apps | Fidelis Gekonge", desc=desc,
                path="work/", root=root, jsonld=jsonld)
     out += header(root, "Work")
@@ -733,6 +740,49 @@ def page_work():
     return "work/index.html", out
 
 
+def page_tiktok():
+    """Systems people asked for on TikTok. Projects appear here when "tiktok" is in their groups."""
+    root = "../"
+    cases = [x for x in c.CASES if "tiktok" in x["groups"]]
+    steps = [
+        ("Tell me what you need", "Send a short brief by email or WhatsApp: what the system should do, who will use it and when you need it."),
+        ("We agree the plan", "I reply with questions, a rough plan and a price range, so you know what to expect before any work starts."),
+        ("I build it", "You get a website or system made for your work. If you are happy for me to show it, it joins the list below."),
+    ]
+    items = "".join(f'<li class="reveal" style="--d:{i}"><h3>{i + 1}. {e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(steps))
+    desc = ("Saw me on TikTok? Request a website, booking system or app from Fidelis Gekonge, and see the systems "
+            "already built from TikTok requests.")
+    path = "tiktok-requests/"
+    out = head(title="TikTok requests: ask for a website or system | Fidelis Gekonge", desc=desc, path=path, root=root,
+               jsonld=[webpage(path, "TikTok requests"), crumbs(("Home", ""), ("TikTok requests", path)), item_list(cases)])
+    out += header(root, "TikTok")
+    out += f"""<section class="page-head">
+  <div class="wrap">
+    <h1>TikTok requests</h1>
+    <p class="lede">Need a website, a booking system or an app? People ask for them on TikTok, and I build them. Send me yours, or see what came from earlier requests.</p>
+    <p class="hero-actions"><a class="btn" href="{root}contact/#brief">Request a system</a><a class="btn btn-ghost" href="#built">See what I built</a></p>
+  </div>
+</section>
+<section class="section section-tight" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="section-head reveal"><h2 id="how-h">How it works</h2></div>
+    <ol class="topics">{items}</ol>
+  </div>
+</section>
+<section class="section" id="built" aria-labelledby="built-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="built-h">Built from TikTok requests</h2>
+      <p>Pick one to see the problem, what I built and how.</p>
+    </div>
+    <ul class="rows">{"".join(case_row(x, root, root + "work/") for x in cases)}</ul>
+  </div>
+</section>
+"""
+    out += footer(root)
+    return "tiktok-requests/index.html", out
+
+
 def page_case(i):
     x = c.CASES[i]
     prev_c, next_c = c.CASES[i - 1], c.CASES[(i + 1) % len(c.CASES)]
@@ -758,7 +808,7 @@ def page_case(i):
     jsonld = [webpage(path, x["name"]), crumbs(("Home", ""), ("Work", "work/"), (x["name"], path)),
               {"@type": "CreativeWork", "name": x["name"], "description": x["desc"], "dateCreated": str(x["year"]),
                "creator": {"@id": c.SITE + "#me"}, **({"url": x["url"]} if x["url"] else {})}]
-    out = head(title=f"{x['name']}: case study | Fidelis Gekonge", desc=x["desc"], path=path, root=root, jsonld=jsonld)
+    out = head(title=x["title"], desc=x["desc"], path=path, root=root, jsonld=jsonld)
     out += header(root, None)
     out += f"""<article class="case">
   <header class="page-head case-head">
@@ -1092,24 +1142,44 @@ def page_success():
     return "success-page.html", out
 
 
-def sitemap(paths):
-    urls = "".join(f"  <url><loc>{c.SITE}{p}</loc></url>\n" for p in paths)
+def substance(text):
+    """What a page says: its title, description and main content, without the shared header and footer."""
+    return re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>|<main.*?</main>', text, re.S)
+
+
+def read_old(rel):
+    path = os.path.join(ROOT, rel)
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def sitemap(dates):
+    urls = "".join(f"  <url><loc>{c.SITE}{p}</loc><lastmod>{d}</lastmod></url>\n" for p, d in dates.items())
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
 
 def build():
     with open(os.path.join(ROOT, "tools", "downloads.json"), encoding="utf-8") as f:
         links = json.load(f)
-    pages = [page_home(), page_work(), page_apps(), page_research(), page_about(), page_contact(), page_404(), page_success()]
+    pages = [page_home(), page_work(), page_tiktok(), page_apps(), page_research(), page_about(), page_contact(), page_404(), page_success()]
     pages += [page_case(i) for i in range(len(c.CASES))]
+    old_dates = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", read_old("sitemap.xml")))
+    dates = {}
     for rel, text in pages:
+        text = sd.apply_downloads(text, links)
+        if rel not in ("404.html", "success-page.html"):
+            # A page keeps its date until what it says changes, so Google can trust the dates
+            page = rel[:-len("index.html")]
+            same = substance(read_old(rel)) == substance(text)
+            dates[page] = (same and old_dates.get(c.SITE + page)) or date.today().isoformat()
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(sd.apply_downloads(text, links))
-    listed = [rel[:-len("index.html")] for rel, _ in pages if rel not in ("404.html", "success-page.html")]
+            f.write(text)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(sitemap(listed))
+        f.write(sitemap(dates))
     print(f"built {len(pages)} pages")
 
 

@@ -4,6 +4,7 @@ Rules for this file (checked by tests/test_site.py):
 - Excluded projects stay off the site (see BANNED in tests/test_site.py).
 - The school ERP stays anonymous: no school name, no screenshots.
 - Projects that are not public get no link.
+- "title" is what Google shows: start with what people search for, 60 characters at most.
 - "embed": True lets people use a live site inside its case page. The site itself must allow it
   (Content-Security-Policy: frame-ancestors https://profgekonge.github.io), or the window stays empty.
 """
@@ -41,6 +42,7 @@ CASES = [
     {
         "slug": "vumakua-isp",
         "name": "Vumakua ISP Billing",
+        "title": "MikroTik hotspot billing with M-Pesa | Vumakua ISP Billing",
         "groups": ["platform"],
         "status": "live",
         "year": 2026,
@@ -62,6 +64,7 @@ CASES = [
     {
         "slug": "vumakua-assessments",
         "name": "Vumakua Assessments",
+        "title": "Online exam and proctoring platform | Vumakua Assessments",
         "groups": ["platform"],
         "status": "live",
         "year": 2025,
@@ -84,6 +87,7 @@ CASES = [
     {
         "slug": "shopkit",
         "name": "ShopKit",
+        "title": "POS and inventory system for Kenyan shops | ShopKit",
         "groups": ["platform"],
         "status": "live",
         "year": 2025,
@@ -106,6 +110,7 @@ CASES = [
     {
         "slug": "school-erp",
         "name": "School ERP",
+        "title": "School ERP for training institutes | Fidelis Gekonge",
         "groups": ["client"],
         "status": "private",
         "year": 2026,
@@ -129,6 +134,7 @@ CASES = [
     {
         "slug": "nyaga-store",
         "name": "Nyaga VTC Store",
+        "title": "Stock system for a vocational training centre | Nyaga VTC",
         "groups": ["client"],
         "status": "private",
         "year": 2026,
@@ -153,6 +159,7 @@ CASES = [
     {
         "slug": "witness-homes",
         "name": "Witness Homes Agencies",
+        "title": "Real estate website for a Kisii agency | Witness Homes",
         "groups": ["client"],
         "status": "soon",
         "year": 2026,
@@ -175,6 +182,7 @@ CASES = [
     {
         "slug": "carpet-car-wash-system",
         "name": "Carpet and Car Wash System",
+        "title": "Carpet and car wash booking system | Fidelis Gekonge",
         "groups": ["client", "tiktok", "building"],
         "status": "building",
         "year": 2026,
@@ -199,6 +207,7 @@ CASES = [
     {
         "slug": "dans-automotive-concept",
         "name": "Dans Automotive (concept)",
+        "title": "Garage website with car booking (concept) | Dans Automotive",
         "groups": ["tiktok"],
         "status": "concept",
         "year": 2026,
@@ -223,6 +232,7 @@ CASES = [
     {
         "slug": "book-and-deliver",
         "name": "Book & Deliver",
+        "title": "Parcel delivery app for Android | Book & Deliver",
         "groups": ["app", "building"],
         "status": "building",
         "year": 2026,
@@ -245,6 +255,7 @@ CASES = [
     {
         "slug": "pharmxchange",
         "name": "PharmXchange",
+        "title": "Near-expiry medicine exchange prototype | PharmXchange",
         "groups": ["building"],
         "status": "prototype",
         "year": 2026,
@@ -268,6 +279,7 @@ CASES = [
     {
         "slug": "vumakua-labs",
         "name": "Vumakua Labs",
+        "title": "Free interactive physics labs online | Vumakua Labs",
         "groups": ["platform"],
         "status": "live",
         "year": 2026,
@@ -289,6 +301,7 @@ CASES = [
     {
         "slug": "dr-drive",
         "name": "Dr Drive",
+        "title": "Model Town Board practice for the NTSA test | Dr Drive",
         "groups": ["platform"],
         "status": "live",
         "year": 2026,
@@ -312,6 +325,7 @@ CASES = [
     {
         "slug": "spoti",
         "name": "Spoti MS",
+        "title": "Football academy management system | Spoti MS",
         "groups": ["platform"],
         "status": "live",
         "year": 2026,
@@ -334,6 +348,7 @@ CASES = [
     {
         "slug": "offcampus",
         "name": "OffCampus",
+        "title": "Hostels near Kaimosi Friends University | OffCampus",
         "groups": ["platform"],
         "status": "live",
         "year": 2026,
@@ -355,6 +370,7 @@ CASES = [
     {
         "slug": "espenenza",
         "name": "Espenenza",
+        "title": "Software studio website with project booking | Espenenza",
         "groups": ["client"],
         "status": "live",
         "year": 2026,

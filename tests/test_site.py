@@ -30,7 +30,7 @@ LEGACY = ("me_p_ecen.html", "skynet.html", "soccer.html", "success-page.html")
 # every generated page -> its canonical URL
 PAGES = {"index.html": SITE, "work/index.html": SITE + "work/", "apps/index.html": SITE + "apps/",
          "about/index.html": SITE + "about/", "contact/index.html": SITE + "contact/",
-         "research/index.html": SITE + "research/"}
+         "research/index.html": SITE + "research/", "tiktok-requests/index.html": SITE + "tiktok-requests/"}
 PAGES.update({f"work/{p['slug']}/index.html": f"{SITE}work/{p['slug']}/" for p in c.CASES})
 
 
@@ -206,6 +206,12 @@ class EveryPageTests(unittest.TestCase):
         self.assertTrue(all(titles))
         self.assertEqual(len(titles), len(set(titles)))
 
+    def test_titles_fit_in_search_results(self):
+        for name, p in self.pages.items():
+            with self.subTest(page=name):
+                self.assertLessEqual(len(p.title), 62, p.title)
+                self.assertNotIn("case study", p.title)
+
     def test_seo_head(self):
         for name, url in PAGES.items():
             with self.subTest(page=name):
@@ -276,7 +282,8 @@ class EveryPageTests(unittest.TestCase):
                 self.assertIn("coffee", p.ids)
 
     def test_nav_marks_current_page(self):
-        for name in ("work/index.html", "apps/index.html", "about/index.html", "contact/index.html", "research/index.html"):
+        for name in ("work/index.html", "apps/index.html", "about/index.html", "contact/index.html", "research/index.html",
+                     "tiktok-requests/index.html"):
             current = [a for a in self.pages[name].attr("a") if a.get("aria-current") == "page"]
             self.assertEqual(len(current), 1, name)
 
@@ -488,6 +495,23 @@ class WorkTests(unittest.TestCase):
                 self.assertIsNone(case["url"], case["slug"])
 
 
+class TikTokTests(unittest.TestCase):
+    def test_lists_every_tiktok_project_and_only_those(self):
+        hrefs = [a.get("href") for a in load("tiktok-requests/index.html").attr("a")]
+        for case in c.CASES:
+            with self.subTest(case=case["slug"]):
+                self.assertEqual(f"../work/{case['slug']}/" in hrefs, "tiktok" in case["groups"])
+
+    def test_request_button_opens_the_brief(self):
+        self.assertTrue(load("tiktok-requests/index.html").attr("a", href="../contact/#brief"))
+        self.assertIn("brief", load("contact/index.html").ids)
+
+    def test_in_the_menu_everywhere(self):
+        for name in PAGES:
+            root = "../" * name.count("/")
+            self.assertTrue(load(name).attr("a", href=root + "tiktok-requests/"), name)
+
+
 class AppsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -688,6 +712,17 @@ class SiteFileTests(unittest.TestCase):
         locs = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
         self.assertEqual(sorted(locs), sorted(PAGES.values()))
         self.assertIn("Sitemap: " + SITE + "sitemap.xml", read("robots.txt"))
+
+    def test_sitemap_dates(self):
+        xml = read("sitemap.xml")
+        self.assertEqual(len(re.findall(r"<lastmod>\d{4}-\d\d-\d\d</lastmod>", xml)), xml.count("<loc>"))
+
+    def test_old_pages_hidden_from_search(self):
+        pages = [n for n in LEGACY if n != "success-page.html"]
+        pages += [f"Game Template/{n}.html" for n in ("game_form", "game_home", "game_index")]
+        for name in pages:
+            with self.subTest(page=name):
+                self.assertEqual(load(name).meta.get("robots"), "noindex")
 
     def test_404_page(self):
         p = load("404.html")

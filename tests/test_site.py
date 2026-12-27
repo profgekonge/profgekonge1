@@ -506,6 +506,21 @@ class TikTokTests(unittest.TestCase):
         self.assertTrue(load("tiktok-requests/index.html").attr("a", href="../contact/#brief"))
         self.assertIn("brief", load("contact/index.html").ids)
 
+    def test_websites_can_be_claimed(self):
+        p = load("tiktok-requests/index.html")
+        self.assertIn("claim", p.ids)
+        self.assertIn("I'd like to own this website", p.visible)
+        self.assertNotIn("How it works", p.visible)
+
+    def test_footer_has_vumakua_emails_and_claim_link(self):
+        for name in PAGES:
+            foot = read(name).split('<footer class="foot">')[1].split("</footer>")[0]
+            with self.subTest(page=name):
+                for mail in c.VUMAKUA_EMAILS:
+                    self.assertIn(f'href="mailto:{mail}"', foot)
+                self.assertNotIn(c.EMAIL, foot)
+                self.assertIn('tiktok-requests/#claim"', foot)
+
     def test_in_the_menu_everywhere(self):
         for name in PAGES:
             root = "../" * name.count("/")

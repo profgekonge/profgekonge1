@@ -363,9 +363,10 @@ def footer(root, cta=True):
     <div class="foot-brand">
       {logo("Fidelis Gekonge's logo")}
       <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Vihiga, Kenya. Working with clients in any country.</p>
+      <p>Asked for a website on TikTok? <a href="{root}tiktok-requests/#claim">Claim it and have it redesigned</a>.</p>
     </div>
     <ul class="foot-links" aria-label="Elsewhere">
-      <li><a href="mailto:{c.EMAIL}">{c.EMAIL}</a></li>
+      {"".join(f'<li><a href="mailto:{m}">{m}</a></li>' for m in c.VUMAKUA_EMAILS)}
       <li><a href="https://wa.me/{c.WHATSAPP}">WhatsApp {c.PHONE}</a></li>
       <li><a href="{c.LINKEDIN}">LinkedIn</a></li>
       <li><a href="{c.X}">X</a></li>
@@ -744,12 +745,7 @@ def page_tiktok():
     """Systems people asked for on TikTok. Projects appear here when "tiktok" is in their groups."""
     root = "../"
     cases = [x for x in c.CASES if "tiktok" in x["groups"]]
-    steps = [
-        ("Tell me what you need", "Send a short brief by email or WhatsApp: what the system should do, who will use it and when you need it."),
-        ("We agree the plan", "I reply with questions, a rough plan and a price range, so you know what to expect before any work starts."),
-        ("I build it", "You get a website or system made for your work. If you are happy for me to show it, it joins the list below."),
-    ]
-    items = "".join(f'<li class="reveal" style="--d:{i}"><h3>{i + 1}. {e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(steps))
+    mails = " or ".join(f'<a href="mailto:{m}?subject={quote("I want to claim a website")}">{m}</a>' for m in c.VUMAKUA_EMAILS)
     desc = ("Saw me on TikTok? Request a website, booking system or app from Fidelis Gekonge, and see the systems "
             "already built from TikTok requests.")
     path = "tiktok-requests/"
@@ -763,13 +759,7 @@ def page_tiktok():
     <p class="hero-actions"><a class="btn" href="{root}contact/#brief">Request a system</a><a class="btn btn-ghost" href="#built">See what I built</a></p>
   </div>
 </section>
-<section class="section section-tight" aria-labelledby="how-h">
-  <div class="wrap">
-    <div class="section-head reveal"><h2 id="how-h">How it works</h2></div>
-    <ol class="topics">{items}</ol>
-  </div>
-</section>
-<section class="section" id="built" aria-labelledby="built-h">
+<section class="section section-tight" id="built" aria-labelledby="built-h">
   <div class="wrap">
     <div class="section-head reveal">
       <h2 id="built-h">Built from TikTok requests</h2>
@@ -777,6 +767,13 @@ def page_tiktok():
     </div>
     <ul class="rows">{"".join(case_row(x, root, root + "work/") for x in cases)}</ul>
   </div>
+</section>
+<section class="section section-soft" id="claim" aria-labelledby="claim-h">
+  <div class="wrap"><div class="prose">
+    <h2 id="claim-h">Is one of these for you? Claim it</h2>
+    <p>You can claim these websites and have them redesigned for your business. When you visit one that is live, tick "I'd like to own this website" and leave your name and email.</p>
+    <p>You can also write to {mails}.</p>
+  </div></div>
 </section>
 """
     out += footer(root)

@@ -357,7 +357,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .section { padding: clamp(3.5rem, 7vw, 6rem) 0; }
 .section-tight { padding-top: 1rem; }
-#built, #brief { scroll-margin-top: 85px; } /* clear the sticky header when a link jumps here */
+#built, #brief, #claim { scroll-margin-top: 85px; } /* clear the sticky header when a link jumps here */
 .section-soft {
   background: var(--soft);
   clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 calc(100% - var(--slant)));
@@ -461,7 +461,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .foot-brand .logo { width: 72px; height: auto; margin-bottom: 0.8rem; }
 .foot-brand p, .foot-coffee p { color: var(--muted); font-size: 0.95rem; }
 .foot-links { display: grid; gap: 0.4rem; }
-.foot-links a { color: var(--fg); }
+.foot-links a, .foot-brand a { color: var(--fg); }
 .foot-copy { margin-top: 2.5rem; color: var(--muted); font-size: 0.9rem; }
 
 dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.8rem; width: min(420px, 100% - 2rem); background: var(--surface); color: var(--fg); }

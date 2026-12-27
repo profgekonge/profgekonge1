@@ -11,6 +11,7 @@ Rules for this file (checked by tests/test_site.py):
 
 SITE = "https://profgekonge.github.io/profgekonge1/"
 EMAIL = "fidgek2@gmail.com"
+VUMAKUA_EMAILS = ["prof@vumakua.com", "info@vumakua.com"]  # footer, and claims on the TikTok page
 PHONE = "+254 759 878 131"
 WHATSAPP = "254759878131"
 LINKEDIN = "https://www.linkedin.com/in/fidelis-gekonge-12126b310/"

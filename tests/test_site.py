@@ -20,7 +20,7 @@ import content as c  # noqa: E402
 import set_downloads as sd  # noqa: E402
 
 SITE = c.SITE
-BASE_PATH = urlparse(SITE).path  # /profgekonge1/
+BASE_PATH = urlparse(SITE).path
 IMG = os.path.join(ROOT, "assets", "img")
 PENDING = '<a class="btn dl" data-dl="mydm-windows" data-label="Download for Windows" aria-disabled="true">Windows coming soon</a>'
 BANNED = [r"gsm", r"goat", r"unlock", r"\bfrp\b", r"\bMTI\b", r"marianist", r"\bcdf\b", r"surfrider",
@@ -521,6 +521,11 @@ class TikTokTests(unittest.TestCase):
                 self.assertNotIn(c.EMAIL, foot)
                 self.assertIn('tiktok-requests/#claim"', foot)
 
+    def test_footer_kept_out_of_google_descriptions(self):
+        for name in PAGES:
+            blocks = [a.get("class") for a in load(name).attr("div") if "data-nosnippet" in a]
+            self.assertEqual(blocks, ["wrap foot-grid", "wa-float"], name)
+
     def test_in_the_menu_everywhere(self):
         for name in PAGES:
             root = "../" * name.count("/")
@@ -658,7 +663,7 @@ class PaymentDialogTests(unittest.TestCase):
         w = read("pay-worker/worker.js")
         for needle in ('PAYSTACK = "https://api.paystack.co"', '"/charge"', "mobile_money", 'provider: "mpesa"', "env.PAYSTACK_SECRET_KEY",
                        "/transaction/initialize", "/transaction/verify/", 'channels: ["card"]',
-                       "https://profgekonge.github.io", "Access-Control-Allow-Origin"):
+                       SITE, "Access-Control-Allow-Origin"):
             self.assertIn(needle, w)
         self.assertNotIn("sk_live", w)
         self.assertIn("main = ", read("pay-worker/wrangler.toml"))
@@ -727,6 +732,9 @@ class SiteFileTests(unittest.TestCase):
         locs = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
         self.assertEqual(sorted(locs), sorted(PAGES.values()))
         self.assertIn("Sitemap: " + SITE + "sitemap.xml", read("robots.txt"))
+
+    def test_custom_domain_matches_site(self):
+        self.assertEqual("https://" + read("CNAME").strip() + "/", SITE)  # GitHub Pages reads CNAME
 
     def test_sitemap_dates(self):
         xml = read("sitemap.xml")

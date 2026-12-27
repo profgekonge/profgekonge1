@@ -1,6 +1,6 @@
 # profgekonge1
 
-Portfolio of Fidelis Gekonge (Prof. Gekonge): https://profgekonge.github.io/profgekonge1/
+Portfolio of Fidelis Gekonge (Prof. Gekonge): https://prof.vumakua.com/
 
 The pages are generated. Edit `tools/content.py` (projects, apps, timeline) or
 `tools/build_site.py` (layout), never the HTML directly.

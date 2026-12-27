@@ -5,7 +5,7 @@ import worker from "./worker.js";
 import { PDFDocument } from "pdf-lib";
 
 const env = { PAYSTACK_SECRET_KEY: "sk_test_x" };
-const ORIGIN = "https://profgekonge.github.io";
+const ORIGIN = "https://prof.vumakua.com";
 let calls = [];
 function mockPaystack(reply) {
   calls = [];
@@ -61,7 +61,17 @@ test("card goes to Paystack's hosted page, card channel only", async () => {
   const res = await worker.fetch(post("/card", { amount: 250, email: "a@b.co" }), env);
   assert.equal((await res.json()).authorization_url, "https://checkout.paystack.com/abc");
   assert.deepEqual(calls[0].body.channels, ["card"]);
-  assert.equal(calls[0].body.callback_url, "https://profgekonge.github.io/profgekonge1/success-page.html");
+  assert.equal(calls[0].body.callback_url, "https://prof.vumakua.com/success-page.html");
+});
+
+test("the old GitHub address still works and gets its payers back", async () => {
+  mockPaystack(() => ({ status: true, data: { authorization_url: "https://checkout.paystack.com/abc" } }));
+  const old = "https://profgekonge.github.io";
+  const res = await worker.fetch(post("/card", { amount: 250, email: "a@b.co" }, old), env);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), old);
+  assert.equal(calls[0].body.callback_url, old + "/profgekonge1/success-page.html");
+  assert.equal(calls[0].body.metadata.cancel_action, old + "/profgekonge1/success-page.html?cancelled=1");
 });
 
 test("other websites are refused", async () => {
@@ -177,5 +187,5 @@ test("a prompt cancelled on the phone is reported as failed at once, with the re
 test("cancelling on Paystack's card page comes back to the site", async () => {
   mockPaystack(() => ({ status: true, data: { authorization_url: "https://checkout.paystack.com/abc" } }));
   await worker.fetch(post("/card", { amount: 250, email: "a@b.co" }), env);
-  assert.equal(calls[0].body.metadata.cancel_action, "https://profgekonge.github.io/profgekonge1/success-page.html?cancelled=1");
+  assert.equal(calls[0].body.metadata.cancel_action, "https://prof.vumakua.com/success-page.html?cancelled=1");
 });

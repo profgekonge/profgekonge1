@@ -3,7 +3,7 @@
 Run from the repo root:  python tools/build_site.py
 Then:                    python -m unittest discover tests
 
-All links are relative (the site lives under /profgekonge1/ on GitHub Pages),
+All links are relative (the site is served by GitHub Pages at the address in CNAME),
 except 404.html, which GitHub serves at any depth and so uses absolute paths.
 """
 import html
@@ -347,6 +347,7 @@ def ico(name, cls="pay-ico"):
 
 
 def footer(root, cta=True):
+    # data-nosnippet: Google was showing the footer as the page description. It only works on div, span and section.
     band = ""
     if cta:
         band = f"""<section class="cta-band" aria-labelledby="cta-h">
@@ -359,7 +360,7 @@ def footer(root, cta=True):
 """
     return f"""</main>
 {band}<footer class="foot">
-  <div class="wrap foot-grid">
+  <div class="wrap foot-grid" data-nosnippet>
     <div class="foot-brand">
       {logo("Fidelis Gekonge's logo")}
       <p>Fidelis Gekonge, founder of Vumakua.<br>Based in Vihiga, Kenya. Working with clients in any country.</p>
@@ -379,7 +380,7 @@ def footer(root, cta=True):
   </div>
   <p class="wrap foot-copy">© {YEAR} Fidelis Gekonge</p>
 </footer>
-<div class="wa-float">
+<div class="wa-float" data-nosnippet>
   <div class="wa-panel" id="wa-panel" role="dialog" aria-labelledby="wa-h" hidden>
     <div class="wa-panel-head">
       {logo()}

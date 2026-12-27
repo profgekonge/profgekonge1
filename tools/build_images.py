@@ -113,7 +113,7 @@ def og_card(mark):
     d.text((72, 250), "Gekonge", font=bold, fill=INK)
     d.text((72, 350), "Founder · Full-stack developer", font=reg, fill=(10, 125, 58))
     d.text((72, 396), "Web platforms, Android & desktop apps", font=reg, fill=(70, 66, 66))
-    d.text((72, 540), "profgekonge.github.io/profgekonge1", font=small, fill=(90, 86, 86))
+    d.text((72, 540), "prof.vumakua.com", font=small, fill=(90, 86, 86))
     badge = square_icon(mark, 260, pad=0.12, bg=(255, 255, 255))
     mask = Image.new("L", badge.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, 259, 259], radius=48, fill=255)

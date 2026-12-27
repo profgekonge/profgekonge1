@@ -1,4 +1,4 @@
-// Coffee payments for profgekonge.github.io/profgekonge1, as a Cloudflare Worker.
+// Coffee payments for prof.vumakua.com, as a Cloudflare Worker.
 //
 // The site is static, so it cannot hold the Paystack secret key. This Worker does, as the
 // secret PAYSTACK_SECRET_KEY, and makes the same calls as Vumakua ISP:
@@ -13,15 +13,17 @@ import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import qrcode from "qrcode-generator";
 
 const PAYSTACK = "https://api.paystack.co";
-const SITE = "https://profgekonge.github.io/profgekonge1/";
-const ORIGINS = ["https://profgekonge.github.io"];
+const SITE = "https://prof.vumakua.com/";
+// The old GitHub address still works, so payments carry on while the site moves.
+const SITES = { "https://prof.vumakua.com": SITE, "https://profgekonge.github.io": "https://profgekonge.github.io/profgekonge1/" };
+const siteFor = (origin) => SITES[origin] || SITE; // send payers back to the address they came from
 const MIN_KES = 10;
 const MAX_KES = 150000;
 
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
   const extra = (env.EXTRA_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
-  return ORIGINS.concat(extra).includes(origin) ? origin : "";
+  return Object.keys(SITES).concat(extra).includes(origin) ? origin : "";
 }
 
 function corsHeaders(origin) {
@@ -122,7 +124,7 @@ async function status(reference, env) {
   return [{ status: "pending" }, 200]; // ongoing, pending, or abandoned while the prompt is still open
 }
 
-async function card(input, env) {
+async function card(input, env, site) {
   const problem = checkAmount(input.amount);
   if (problem) return [{ message: problem }, 400];
   const email = payerEmail(input, env);
@@ -132,8 +134,8 @@ async function card(input, env) {
     amount: input.amount * 100,
     currency: "KES",
     channels: ["card"],
-    callback_url: SITE + "success-page.html",
-    metadata: { purpose: "coffee", anonymous: Boolean(input.anonymous), cancel_action: SITE + "success-page.html?cancelled=1" },
+    callback_url: site + "success-page.html",
+    metadata: { purpose: "coffee", anonymous: Boolean(input.anonymous), cancel_action: site + "success-page.html?cancelled=1" },
   });
   if (result.ok && result.data.authorization_url) return [{ authorization_url: result.data.authorization_url }, 200];
   return [{ message: result.json.message || "Paystack could not start the card payment." }, 502];
@@ -262,7 +264,7 @@ async function receiptPdf(r) {
   page.drawSvgPath(LOGO_INK, { x: (W - 720 * s) / 2, y: H - 34, scale: s, color: INK });
   y = 80; centre("PROF GEKONGE1 CAFÉ", 11, bold);
   y = 93; centre("Brewed in Kisii, Kenya", 7.5);
-  y = 103; centre("profgekonge.github.io/profgekonge1", 6.5, mono, MUTED);
+  y = 103; centre("prof.vumakua.com", 6.5, mono, MUTED);
   y = 116; rule();
 
   y = 132; row("Ref", r.reference, 7.5, bold);
@@ -332,7 +334,7 @@ export default {
     try {
       let out;
       if (request.method === "POST" && url.pathname === "/mpesa") out = await mpesa(await request.json(), env);
-      else if (request.method === "POST" && url.pathname === "/card") out = await card(await request.json(), env);
+      else if (request.method === "POST" && url.pathname === "/card") out = await card(await request.json(), env, siteFor(origin));
       else if (request.method === "GET" && url.pathname === "/status") out = await status(url.searchParams.get("reference"), env);
       else if (request.method === "GET" && url.pathname === "/receipt") out = await receipt(url.searchParams.get("reference"), env);
       else out = [{ message: "Not found." }, 404];

@@ -6,10 +6,10 @@ Rules for this file (checked by tests/test_site.py):
 - Projects that are not public get no link.
 - "title" is what Google shows: start with what people search for, 60 characters at most.
 - "embed": True lets people use a live site inside its case page. The site itself must allow it
-  (Content-Security-Policy: frame-ancestors https://profgekonge.github.io), or the window stays empty.
+  (Content-Security-Policy: frame-ancestors https://prof.vumakua.com), or the window stays empty.
 """
 
-SITE = "https://profgekonge.github.io/profgekonge1/"
+SITE = "https://prof.vumakua.com/"
 EMAIL = "fidgek2@gmail.com"
 VUMAKUA_EMAILS = ["prof@vumakua.com", "info@vumakua.com"]  # footer, and claims on the TikTok page
 PHONE = "+254 759 878 131"

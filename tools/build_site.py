@@ -488,8 +488,8 @@ def footer(root, cta=True):
 """
 
 
-ESPENENZA = "https://espenenza.com"
-SPAWN = "https://spawndeveloper.espenenza.com"
+VUMAKUA = "https://vumakua.com/start/"
+SPAWN = "https://spawndevelopers.vumakua.com"
 
 
 def routes(brief_href):
@@ -497,8 +497,8 @@ def routes(brief_href):
     items = [
         ("Hire me", "For a role on your team, or a project I design and build myself. Send a short brief by email or WhatsApp.",
          brief_href, "Send me a brief", "btn"),
-        ("Book a project with Espenenza", "A software studio for websites, business systems and mobile apps. Start a project on their site.",
-         ESPENENZA, "Book on espenenza.com", "btn btn-ghost"),
+        ("Book a project with Vumakua", "We build websites, business systems and mobile apps. Start a project on the Vumakua site.",
+         VUMAKUA, "Book on vumakua.com", "btn btn-ghost"),
         ("Meet my developers", "Spawn Developers, the developers I work with, build software products, websites and automation for startups and growing companies.",
          SPAWN, "Meet Spawn Developers", "btn btn-ghost"),
     ]
@@ -968,7 +968,7 @@ def page_contact():
     out += f"""<section class="page-head">
   <div class="wrap">
     <h1>Start a project</h1>
-    <p class="lede">Hire me directly, book a project with Espenenza, or meet my developers. For a brief to me, answer a few questions below and send them by email or WhatsApp. Hiring for a role? Email me and I will send my CV.</p>
+    <p class="lede">Hire me directly, book a project with Vumakua, or meet my developers. For a brief to me, answer a few questions below and send them by email or WhatsApp. Hiring for a role? Email me and I will send my CV.</p>
   </div>
 </section>
 <section class="section section-tight" aria-label="Ways to work with me">

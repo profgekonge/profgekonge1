@@ -386,9 +386,9 @@ class ResearchTests(unittest.TestCase):
 
 
 class PositioningTests(unittest.TestCase):
-    """Fidelis leads Vumakua; Espenenza and Spawn Developers are where clients can book work."""
-    ESPENENZA = "https://espenenza.com"
-    SPAWN = "https://spawndeveloper.espenenza.com"
+    """Fidelis leads Vumakua; Vumakua and Spawn Developers are where clients can book work."""
+    VUMAKUA = "https://vumakua.com/start/"
+    SPAWN = "https://spawndevelopers.vumakua.com"
 
     def test_not_described_as_espenenza_founder(self):
         for name in all_html() + ["tools/content.py"]:
@@ -413,10 +413,10 @@ class PositioningTests(unittest.TestCase):
         for name in ("index.html", "contact/index.html"):
             with self.subTest(page=name):
                 hrefs = {a.get("href") for a in load(name).attr("a")}
-                self.assertIn(self.ESPENENZA, hrefs)
+                self.assertIn(self.VUMAKUA, hrefs)
                 self.assertIn(self.SPAWN, hrefs)
         visible = load("contact/index.html").visible
-        self.assertIn("Book a project with Espenenza", visible)
+        self.assertIn("Book a project with Vumakua", visible)
         self.assertIn("Meet my developers", visible)
 
 
